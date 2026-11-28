@@ -8,7 +8,7 @@ Welcome to OSS Chat ("the App"). Please read and understand this Agreement befor
 
 1. The App is an AI chat client that provides a chat interface, model selection, deep thinking, web search, knowledge base retrieval, chat history, voice playback, and other client-side features.
 2. The App is not an official product of DeepSeek, OpenAI, Ollama, or any model provider, and does not provide services on behalf of those providers. Models, servers, knowledge bases, and external endpoints are provided by their respective providers or prepared by you.
-3. The App does not provide model weights, computing power, accounts, or network proxy services. The server address is preconfigured in the App, and the login page does not offer an option to change it.
+3. The App does not provide model weights, computing power, accounts, or network proxy services. The server address is preconfigured in the App; you can change it under "Advanced" on the login screen before signing in.
 
 2. Account and Security
 

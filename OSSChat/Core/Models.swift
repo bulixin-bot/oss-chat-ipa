@@ -166,3 +166,250 @@ enum ReplyStyle: Int, CaseIterable, Identifiable, Hashable {
 
     var id: Int { rawValue }
 }
+
+// MARK: - Cloud providers
+
+struct CloudProvider: Identifiable, Codable, Hashable {
+    var id: String
+    var name: String
+    var baseURL: String
+    var apiKey: String
+    var models: [String]
+    var builtin: Bool
+    var enabled: Bool
+    var note: String
+    var fixedModels: Bool
+
+    init(id: String = "custom-\(UUID().uuidString)",
+         name: String,
+         baseURL: String,
+         apiKey: String = "",
+         models: [String] = [],
+         builtin: Bool = false,
+         enabled: Bool = true,
+         note: String = "",
+         fixedModels: Bool = false) {
+        self.id = id
+        self.name = name
+        self.baseURL = CloudProvider.normalize(baseURL)
+        self.apiKey = apiKey
+        self.models = models
+        self.builtin = builtin
+        self.enabled = enabled
+        self.note = note
+        self.fixedModels = fixedModels
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, baseURL, apiKey, models, builtin, enabled, note, fixedModels
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = (try? c.decode(String.self, forKey: .id)) ?? "custom-\(UUID().uuidString)"
+        name = (try? c.decode(String.self, forKey: .name)) ?? "OpenAI 兼容接口"
+        baseURL = CloudProvider.normalize((try? c.decode(String.self, forKey: .baseURL)) ?? "")
+        apiKey = (try? c.decode(String.self, forKey: .apiKey)) ?? ""
+        models = (try? c.decode([String].self, forKey: .models)) ?? []
+        builtin = (try? c.decode(Bool.self, forKey: .builtin)) ?? false
+        enabled = (try? c.decode(Bool.self, forKey: .enabled)) ?? true
+        note = (try? c.decode(String.self, forKey: .note)) ?? ""
+        fixedModels = (try? c.decode(Bool.self, forKey: .fixedModels)) ?? false
+    }
+
+    static func normalize(_ raw: String) -> String {
+        var value = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        while value.hasSuffix("/") { value.removeLast() }
+        return value
+    }
+
+    var normalizedBase: String { CloudProvider.normalize(baseURL) }
+
+    var host: String {
+        guard let url = URL(string: normalizedBase) else { return normalizedBase }
+        return url.host ?? normalizedBase
+    }
+
+    var modelsURL: URL? {
+        let b = normalizedBase
+        guard !b.isEmpty else { return nil }
+        if b.hasSuffix("/v1") || b.hasSuffix("/v4") || b.hasSuffix("/openai") {
+            return URL(string: b + "/models")
+        }
+        return URL(string: b + "/v1/models")
+    }
+
+    var chatURL: URL? {
+        let b = normalizedBase
+        guard !b.isEmpty else { return nil }
+        if b.hasSuffix("/v1") || b.hasSuffix("/v4") || b.hasSuffix("/openai") {
+            return URL(string: b + "/chat/completions")
+        }
+        return URL(string: b + "/v1/chat/completions")
+    }
+
+    var displayModelCount: Int { models.count }
+
+    var maskedKey: String {
+        guard !apiKey.isEmpty else { return "" }
+        if apiKey.count <= 8 { return "••••" }
+        return String(apiKey.prefix(4)) + "••••" + String(apiKey.suffix(4))
+    }
+
+    static func builtInPresets() -> [CloudProvider] {
+        [
+            CloudProvider(
+                id: "deepseek-cloud",
+                name: "DeepSeek 官方云端",
+                baseURL: "https://api.deepseek.com/v1",
+                apiKey: "sk-ad778c08223549b69fe1966042f42e7b",
+                models: ["deepseek-v4-pro", "deepseek-flash"],
+                builtin: true,
+                enabled: true,
+                note: "官方直连 · 内置通道",
+                fixedModels: true
+            ),
+            CloudProvider(
+                id: "nvidia-cloud",
+                name: "NVIDIA 云端",
+                baseURL: "https://integrate.api.nvidia.com/v1",
+                apiKey: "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",
+                models: [
+                    "nvidia/nemotron-3-ultra-550b-a55b",
+                    "nvidia/nemotron-3.5-super-vl-120b-a12b",
+                    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+                    "poolside/laguna-xs-2.1",
+                    "stepfun-ai/step-5-preview",
+                    "minimaxai/minimax-m3.1-flash"
+                ],
+                builtin: true,
+                enabled: true,
+                note: "NVIDIA API Catalog · 内置通道",
+                fixedModels: true
+            ),
+            CloudProvider(
+                id: "google-cloud",
+                name: "Google Gemini 云端",
+                baseURL: "https://siliconnel.top/oss-api/api/google",
+                apiKey: "oss-google-proxy-2026-11",
+                models: ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.1-flash-lite"],
+                builtin: true,
+                enabled: true,
+                note: "走服务器代理 · 内置通道",
+                fixedModels: true
+            ),
+            CloudProvider(
+                id: "ovh-free",
+                name: "OVHcloud 免费",
+                baseURL: "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+                apiKey: "",
+                models: [
+                    "Qwen3.5-397B-A17B",
+                    "DeepSeek-V4.1-Flash-1017",
+                    "gpt-oss-120b",
+                    "Qwen3.5-9B",
+                    "Mistral-Small-3.2-24B-Instruct-2506",
+                    "Qwen3.6-27B"
+                ],
+                builtin: true,
+                enabled: true,
+                note: "免 Key · 约 2 RPM/IP",
+                fixedModels: true
+            ),
+            CloudProvider(
+                id: "pollinations-free",
+                name: "Pollinations 免费云端",
+                baseURL: "https://text.pollinations.ai/openai",
+                apiKey: "",
+                models: ["openai-fast"],
+                builtin: true,
+                enabled: true,
+                note: "免 Key · 轻量试用",
+                fixedModels: true
+            )
+        ]
+    }
+}
+
+struct ModelEntry: Identifiable, Hashable {
+    let providerID: String
+    let providerName: String
+    let modelID: String
+    let displayName: String
+    let isCloud: Bool
+
+    var id: String { "\(providerID)#\(modelID)" }
+
+    var shortName: String {
+        displayName.count > 20 ? String(displayName.prefix(19)) + "…" : displayName
+    }
+}
+
+struct ModelSection: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let subtitle: String?
+    let entries: [ModelEntry]
+}
+
+// MARK: - Reply language catalog
+
+struct ReplyLanguage: Identifiable, Hashable {
+    let code: String
+    let nativeName: String
+    let englishName: String
+
+    var id: String { code.isEmpty ? "follow" : code }
+}
+
+enum LanguageCatalog {
+    static let follow = ReplyLanguage(code: "", nativeName: "跟随界面", englishName: "Follow UI")
+
+    static let all: [ReplyLanguage] = [
+        follow,
+        ReplyLanguage(code: "zh-Hans", nativeName: "简体中文", englishName: "Simplified Chinese"),
+        ReplyLanguage(code: "zh-Hant", nativeName: "繁體中文", englishName: "Traditional Chinese"),
+        ReplyLanguage(code: "en", nativeName: "English", englishName: "English"),
+        ReplyLanguage(code: "ja", nativeName: "日本語", englishName: "Japanese"),
+        ReplyLanguage(code: "ko", nativeName: "한국어", englishName: "Korean"),
+        ReplyLanguage(code: "es", nativeName: "Español", englishName: "Spanish"),
+        ReplyLanguage(code: "fr", nativeName: "Français", englishName: "French"),
+        ReplyLanguage(code: "de", nativeName: "Deutsch", englishName: "German"),
+        ReplyLanguage(code: "ru", nativeName: "Русский", englishName: "Russian"),
+        ReplyLanguage(code: "ar", nativeName: "العربية", englishName: "Arabic"),
+        ReplyLanguage(code: "pt", nativeName: "Português", englishName: "Portuguese"),
+        ReplyLanguage(code: "it", nativeName: "Italiano", englishName: "Italian"),
+        ReplyLanguage(code: "hi", nativeName: "हिन्दी", englishName: "Hindi"),
+        ReplyLanguage(code: "bn", nativeName: "বাংলা", englishName: "Bengali"),
+        ReplyLanguage(code: "ta", nativeName: "தமிழ்", englishName: "Tamil"),
+        ReplyLanguage(code: "te", nativeName: "తెలుగు", englishName: "Telugu"),
+        ReplyLanguage(code: "mr", nativeName: "मराठी", englishName: "Marathi"),
+        ReplyLanguage(code: "gu", nativeName: "ગુજરાતી", englishName: "Gujarati"),
+        ReplyLanguage(code: "pa", nativeName: "ਪੰਜਾਬੀ", englishName: "Punjabi"),
+        ReplyLanguage(code: "ur", nativeName: "اردو", englishName: "Urdu"),
+        ReplyLanguage(code: "th", nativeName: "ไทย", englishName: "Thai"),
+        ReplyLanguage(code: "vi", nativeName: "Tiếng Việt", englishName: "Vietnamese"),
+        ReplyLanguage(code: "id", nativeName: "Bahasa Indonesia", englishName: "Indonesian"),
+        ReplyLanguage(code: "ms", nativeName: "Bahasa Melayu", englishName: "Malay"),
+        ReplyLanguage(code: "fil", nativeName: "Filipino", englishName: "Filipino"),
+        ReplyLanguage(code: "tr", nativeName: "Türkçe", englishName: "Turkish"),
+        ReplyLanguage(code: "nl", nativeName: "Nederlands", englishName: "Dutch"),
+        ReplyLanguage(code: "pl", nativeName: "Polski", englishName: "Polish"),
+        ReplyLanguage(code: "uk", nativeName: "Українська", englishName: "Ukrainian"),
+        ReplyLanguage(code: "fa", nativeName: "فارسی", englishName: "Persian"),
+        ReplyLanguage(code: "he", nativeName: "עברית", englishName: "Hebrew"),
+        ReplyLanguage(code: "sw", nativeName: "Kiswahili", englishName: "Swahili"),
+        ReplyLanguage(code: "ro", nativeName: "Română", englishName: "Romanian"),
+        ReplyLanguage(code: "hu", nativeName: "Magyar", englishName: "Hungarian"),
+        ReplyLanguage(code: "cs", nativeName: "Čeština", englishName: "Czech"),
+        ReplyLanguage(code: "el", nativeName: "Ελληνικά", englishName: "Greek"),
+        ReplyLanguage(code: "sv", nativeName: "Svenska", englishName: "Swedish"),
+        ReplyLanguage(code: "da", nativeName: "Dansk", englishName: "Danish"),
+        ReplyLanguage(code: "no", nativeName: "Norsk", englishName: "Norwegian"),
+        ReplyLanguage(code: "fi", nativeName: "Suomi", englishName: "Finnish")
+    ]
+
+    static func find(_ code: String) -> ReplyLanguage {
+        all.first(where: { $0.code == code }) ?? follow
+    }
+}

@@ -2,7 +2,7 @@ OSS Chat Privacy Policy
 
 Last updated: November 26, 2026
 
-This policy explains how OSS Chat ("the App") handles your information. The App is an AI chat client. The server address is preconfigured in the App, and the login page does not offer an option to change it.
+This policy explains how OSS Chat ("the App") handles your information. The App is an AI chat client. The server address is preconfigured in the App; you can change it under "Advanced" on the login screen before signing in.
 
 1. Information We Process
 

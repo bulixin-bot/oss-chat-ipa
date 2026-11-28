@@ -139,6 +139,198 @@ final class APIClient {
         return String(data: data, encoding: .utf8) ?? ""
     }
 
+    // MARK: - OpenAI-compatible cloud providers
+
+    func fetchExternalModels(provider: CloudProvider) async throws -> [String] {
+        guard let url = provider.modelsURL else { throw APIError.invalidURL }
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.timeoutInterval = 45
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue("OSS-Chat/1.0 iOS", forHTTPHeaderField: "User-Agent")
+        if !provider.apiKey.isEmpty {
+            request.setValue("Bearer \(provider.apiKey)", forHTTPHeaderField: "Authorization")
+        }
+
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse else { throw APIError.decoding("not an HTTP response") }
+        guard (200..<300).contains(http.statusCode) else {
+            throw APIError.http(http.statusCode, Self.detailText(String(data: data, encoding: .utf8) ?? "") ?? "")
+        }
+        guard let root = try? JSONSerialization.jsonObject(with: data) else {
+            throw APIError.decoding("models response is not JSON")
+        }
+        let items: [Any]
+        if let array = root as? [Any] {
+            items = array
+        } else if let object = root as? [String: Any],
+                  let array = object["data"] as? [Any] {
+            items = array
+        } else if let object = root as? [String: Any],
+                  let array = object["models"] as? [Any] {
+            items = array
+        } else {
+            items = []
+        }
+
+        var seen = Set<String>()
+        var result: [String] = []
+        for item in items {
+            let id: String
+            if let text = item as? String {
+                id = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            } else if let object = item as? [String: Any] {
+                id = ((object["id"] as? String) ?? (object["name"] as? String) ?? "")
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+            } else {
+                continue
+            }
+            guard !id.isEmpty, !seen.contains(id), Self.isChatModel(item, id: id) else { continue }
+            seen.insert(id)
+            result.append(id)
+        }
+        return result
+    }
+
+    /// Streams an OpenAI-compatible `/chat/completions` response.
+    /// Supports SSE (`data: {...}`) and a non-stream JSON fallback.
+    func streamExternalChat(provider: CloudProvider,
+                            payload: [String: Any],
+                            onDelta: @escaping @MainActor (String, String) -> Void) async throws {
+        guard let url = provider.chatURL else { throw APIError.invalidURL }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 90
+        request.setValue("text/event-stream, application/json", forHTTPHeaderField: "Accept")
+        request.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type")
+        request.setValue("OSS-Chat/1.0 iOS", forHTTPHeaderField: "User-Agent")
+        if !provider.apiKey.isEmpty {
+            request.setValue("Bearer \(provider.apiKey)", forHTTPHeaderField: "Authorization")
+        }
+        request.httpBody = try JSONSerialization.data(withJSONObject: payload, options: [])
+
+        let (bytes, response) = try await session.bytes(for: request)
+        guard let http = response as? HTTPURLResponse else { throw APIError.decoding("not an HTTP response") }
+        guard (200..<300).contains(http.statusCode) else {
+            var body = Data()
+            for try await byte in bytes {
+                body.append(byte)
+                if body.count > 1_000_000 { break }
+            }
+            let text = String(data: body, encoding: .utf8) ?? ""
+            throw APIError.http(http.statusCode, Self.detailText(text) ?? "")
+        }
+
+        let contentType = (http.value(forHTTPHeaderField: "Content-Type") ?? "").lowercased()
+        if contentType.contains("application/json") {
+            var body = Data()
+            for try await byte in bytes {
+                body.append(byte)
+                if body.count > 4_000_000 { break }
+            }
+            try await parseWholeJSON(String(data: body, encoding: .utf8) ?? "", onDelta: onDelta)
+            return
+        }
+
+        for try await line in bytes.lines {
+            if Task.isCancelled { throw CancellationError() }
+            let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard trimmed.hasPrefix("data:") else { continue }
+            let dataText = String(trimmed.dropFirst(5)).trimmingCharacters(in: .whitespacesAndNewlines)
+            if dataText.isEmpty { continue }
+            if dataText == "[DONE]" { return }
+            guard let data = dataText.data(using: .utf8),
+                  let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                continue
+            }
+            if let error = object["error"] {
+                if let dict = error as? [String: Any], let message = dict["message"] as? String {
+                    throw APIError.transport(message)
+                }
+                throw APIError.transport(String(describing: error))
+            }
+            guard let choices = object["choices"] as? [Any], let first = choices.first as? [String: Any] else {
+                continue
+            }
+            if let delta = first["delta"] as? [String: Any] {
+                let content = Self.extractContent(delta["content"])
+                let reasoning = Self.extractContent(delta["reasoning_content"]).isEmpty
+                    ? Self.extractContent(delta["reasoning"])
+                    : Self.extractContent(delta["reasoning_content"])
+                if !content.isEmpty || !reasoning.isEmpty {
+                    await onDelta(content, reasoning)
+                }
+            }
+            if let message = first["message"] as? [String: Any] {
+                let content = Self.extractContent(message["content"])
+                let reasoning = Self.extractContent(message["reasoning_content"]).isEmpty
+                    ? Self.extractContent(message["reasoning"])
+                    : Self.extractContent(message["reasoning_content"])
+                if !content.isEmpty || !reasoning.isEmpty {
+                    await onDelta(content, reasoning)
+                }
+            }
+        }
+    }
+
+    private func parseWholeJSON(_ text: String,
+                                onDelta: @escaping @MainActor (String, String) -> Void) async throws {
+        guard let data = text.data(using: .utf8),
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw APIError.decoding("response is not JSON")
+        }
+        if let error = object["error"] {
+            if let dict = error as? [String: Any], let message = dict["message"] as? String {
+                throw APIError.transport(message)
+            }
+            throw APIError.transport(String(describing: error))
+        }
+        guard let choices = object["choices"] as? [Any], let first = choices.first as? [String: Any] else {
+            throw APIError.decoding("response has no choices")
+        }
+        if let message = first["message"] as? [String: Any] {
+            let content = Self.extractContent(message["content"])
+            let reasoning = Self.extractContent(message["reasoning_content"]).isEmpty
+                ? Self.extractContent(message["reasoning"])
+                : Self.extractContent(message["reasoning_content"])
+            if !content.isEmpty || !reasoning.isEmpty {
+                await onDelta(content, reasoning)
+            }
+            return
+        }
+        if let delta = first["delta"] as? [String: Any] {
+            let content = Self.extractContent(delta["content"])
+            let reasoning = Self.extractContent(delta["reasoning_content"])
+            if !content.isEmpty || !reasoning.isEmpty {
+                await onDelta(content, reasoning)
+            }
+            return
+        }
+        let content = Self.extractContent(first["text"])
+        if !content.isEmpty { await onDelta(content, "") }
+    }
+
+    private static func extractContent(_ value: Any?) -> String {
+        guard let value else { return "" }
+        if let text = value as? String { return text }
+        if let array = value as? [Any] {
+            var result = ""
+            for item in array {
+                if let text = item as? String {
+                    result += text
+                } else if let object = item as? [String: Any] {
+                    if let text = object["text"] as? String { result += text }
+                    if object["content"] != nil { result += extractContent(object["content"]) }
+                }
+            }
+            return result
+        }
+        if let object = value as? [String: Any] {
+            return (object["text"] as? String) ?? ""
+        }
+        return ""
+    }
+
     private func request(server: String,
                          path: String,
                          method: String,
@@ -241,5 +433,5 @@ enum AppConfig {
     static let defaultServer = "https://siliconnel.top/oss-api"
     static let defaultKBID = "e08d092f-ac67-4ca0-b19f-2de0432caed9"
     static let defaultKBName = "R1中文知识库"
-    static let appVersion = "1.0.0"
+    static let appVersion = "1.1.0"
 }

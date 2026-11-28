@@ -12,16 +12,27 @@ enum SettingsAlert: Identifiable {
     }
 }
 
+enum SettingsSheet: Identifiable {
+    case info(InfoType)
+    case cloud
+    case reply
+
+    var id: String {
+        switch self {
+        case .info(let type): return "info-\(type.rawValue)"
+        case .cloud: return "cloud"
+        case .reply: return "reply"
+        }
+    }
+}
+
 struct SettingsView: View {
     @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var history: HistoryStore
     @Environment(\.dismiss) private var dismiss
 
-    @State private var serverDraft = ""
-    @State private var refreshing = false
-    @State private var refreshMessage: String?
     @State private var settingsAlert: SettingsAlert?
-    @State private var infoType: InfoType?
+    @State private var activeSheet: SettingsSheet?
     @State private var showKBAdvanced = false
 
     init() {}
@@ -36,6 +47,7 @@ struct SettingsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     connectionSection
+                    cloudSection
                     appearanceSection
                     languageSection
                     chatSection
@@ -50,7 +62,6 @@ struct SettingsView: View {
             .scrollDismissesKeyboardIfAvailable()
         }
         .background(Theme.background.ignoresSafeArea())
-        .onAppear { serverDraft = app.server }
         .alert(item: $settingsAlert) { item in
             switch item {
             case .logout:
@@ -75,8 +86,15 @@ struct SettingsView: View {
                 )
             }
         }
-        .sheet(item: $infoType) { type in
-            InfoView(type: type).environmentObject(app)
+        .sheet(item: $activeSheet) { sheet in
+            switch sheet {
+            case .info(let type):
+                InfoView(type: type).environmentObject(app)
+            case .cloud:
+                CloudProviderManagerView().environmentObject(app)
+            case .reply:
+                ReplyLanguagePickerView().environmentObject(app)
+            }
         }
     }
 
@@ -113,62 +131,12 @@ struct SettingsView: View {
                         .foregroundColor(Theme.primaryText)
                         .lineLimit(1)
                     Spacer()
-                    Text("\(app.models.count)")
+                    Text("\(app.totalModelCount)")
                         .font(.system(size: 12, weight: .medium))
                         .foregroundColor(Theme.accent)
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 13)
-
-                Divider().overlay(Theme.border)
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(L10n.t("settings.server", lang))
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(Theme.secondaryText)
-                    TextField(L10n.t("login.server.placeholder", lang), text: $serverDraft)
-                        .font(.system(size: 13))
-                        .foregroundColor(Theme.primaryText)
-                        .keyboardType(.URL)
-                        .textInputAutocapitalization(.never)
-                        .disableAutocorrection(true)
-                        .padding(.horizontal, 11)
-                        .padding(.vertical, 10)
-                        .background(Theme.field)
-                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-                    Text(L10n.t("settings.server.hint", lang))
-                        .font(.system(size: 11))
-                        .foregroundColor(Theme.tertiaryText)
-                        .lineSpacing(3)
-
-                    HStack(spacing: 10) {
-                        Button {
-                            refresh()
-                        } label: {
-                            HStack(spacing: 6) {
-                                if refreshing {
-                                    ProgressView().scaleEffect(0.7).tint(Theme.accent)
-                                }
-                                Text(L10n.t("settings.reconnect", lang))
-                                    .font(.system(size: 12, weight: .medium))
-                            }
-                            .foregroundColor(Theme.accent)
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(refreshing)
-
-                        Spacer()
-
-                        if let refreshMessage {
-                            Text(refreshMessage)
-                                .font(.system(size: 11))
-                                .foregroundColor(Theme.tertiaryText)
-                                .lineLimit(1)
-                        }
-                    }
-                    .padding(.top, 2)
-                }
-                .padding(14)
 
                 Divider().overlay(Theme.border)
 
@@ -196,6 +164,52 @@ struct SettingsView: View {
             )
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
+    }
+
+    private var cloudSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle(L10n.t("settings.cloud", lang))
+            Button {
+                activeSheet = .cloud
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "cloud.fill")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundColor(Theme.accent)
+                        .frame(width: 32, height: 32)
+                        .background(Theme.accent.opacity(0.10))
+                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(L10n.t("settings.cloud.manage", lang))
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundColor(Theme.primaryText)
+                        Text(cloudSummary)
+                            .font(.system(size: 11))
+                            .foregroundColor(Theme.tertiaryText)
+                            .lineLimit(2)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(Theme.tertiaryText)
+                }
+                .padding(14)
+                .background(Theme.card)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .stroke(Theme.border, lineWidth: 1)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var cloudSummary: String {
+        let enabled = app.providers.filter { $0.enabled }
+        let names = enabled.map { $0.name }.joined(separator: " · ")
+        if names.isEmpty { return L10n.t("provider.empty", lang) }
+        return L10n.f("settings.cloud.summary", lang, enabled.count, app.cloudEntries.count) + "\n" + names
     }
 
     private var appearanceSection: some View {
@@ -240,13 +254,48 @@ struct SettingsView: View {
     private var languageSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             sectionTitle(L10n.t("settings.language", lang))
-            Picker("", selection: $app.language) {
-                Text(L10n.t("settings.language.system", lang)).tag(InAppLanguage.system)
-                Text(L10n.t("settings.language.zh", lang)).tag(InAppLanguage.zhHans)
-                Text(L10n.t("settings.language.en", lang)).tag(InAppLanguage.en)
+            VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 9) {
+                    Text(L10n.t("settings.uiLanguage", lang))
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundColor(Theme.secondaryText)
+                    Picker("", selection: $app.language) {
+                        Text(L10n.t("settings.language.system", lang)).tag(InAppLanguage.system)
+                        Text(L10n.t("settings.language.zh", lang)).tag(InAppLanguage.zhHans)
+                        Text(L10n.t("settings.language.en", lang)).tag(InAppLanguage.en)
+                    }
+                    .pickerStyle(.segmented)
+                }
+                .padding(14)
+
+                Divider().overlay(Theme.border)
+
+                Button {
+                    activeSheet = .reply
+                } label: {
+                    HStack(spacing: 10) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(L10n.t("settings.replyLanguage", lang))
+                                .font(.system(size: 13, weight: .medium))
+                                .foregroundColor(Theme.primaryText)
+                            Text(L10n.t("settings.replyLanguage.hint", lang))
+                                .font(.system(size: 11))
+                                .foregroundColor(Theme.tertiaryText)
+                                .lineLimit(2)
+                        }
+                        Spacer()
+                        Text(app.replyLanguageName)
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(Theme.accent)
+                            .lineLimit(1)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundColor(Theme.tertiaryText)
+                    }
+                    .padding(14)
+                }
+                .buttonStyle(.plain)
             }
-            .pickerStyle(.segmented)
-            .padding(14)
             .background(Theme.card)
             .overlay(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -395,11 +444,11 @@ struct SettingsView: View {
 
                 Divider().overlay(Theme.border)
 
-                settingsLink(L10n.t("settings.terms", lang)) { infoType = .agreement }
+                settingsLink(L10n.t("settings.terms", lang)) { activeSheet = .info(.agreement) }
                 Divider().overlay(Theme.border)
-                settingsLink(L10n.t("settings.privacy", lang)) { infoType = .privacy }
+                settingsLink(L10n.t("settings.privacy", lang)) { activeSheet = .info(.privacy) }
                 Divider().overlay(Theme.border)
-                settingsLink(L10n.t("settings.help", lang)) { infoType = .help }
+                settingsLink(L10n.t("settings.help", lang)) { activeSheet = .info(.help) }
                 Divider().overlay(Theme.border)
 
                 externalLink(L10n.t("settings.feedback", lang), url: "https://siliconnel.top/oss-chat/feedback.html")
@@ -478,22 +527,6 @@ struct SettingsView: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 13)
-        }
-    }
-
-    private func refresh() {
-        dismissKeyboard()
-        refreshing = true
-        refreshMessage = nil
-        Task {
-            await app.applyServer(serverDraft)
-            serverDraft = app.server
-            refreshing = false
-            if let error = app.modelsError {
-                refreshMessage = error
-            } else {
-                refreshMessage = L10n.f("settings.models.count", lang, app.models.count)
-            }
         }
     }
 }

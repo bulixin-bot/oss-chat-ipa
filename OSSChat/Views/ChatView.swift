@@ -162,7 +162,7 @@ struct ChatView: View {
             }
             .frame(maxHeight: .infinity)
 
-            if let error = app.modelsError, messages.isEmpty {
+            if let error = app.modelsError, app.totalModelCount == 0, messages.isEmpty {
                 ErrorBanner(message: error) {
                     Task { await app.refreshModels() }
                 }
@@ -205,7 +205,7 @@ struct ChatView: View {
                     .lineLimit(1)
                 HStack(spacing: 5) {
                     Circle()
-                        .fill(app.modelsError == nil ? Theme.success : Theme.danger)
+                        .fill(app.totalModelCount > 0 ? Theme.success : Theme.danger)
                         .frame(width: 5, height: 5)
                     Text(statusText)
                         .font(.system(size: 10))
@@ -294,8 +294,8 @@ struct ChatView: View {
     }
 
     private var statusText: String {
-        if !app.models.isEmpty {
-            return L10n.f("chat.modelsready", lang, app.models.count)
+        if app.totalModelCount > 0 {
+            return L10n.f("chat.modelsready", lang, app.totalModelCount)
         }
         if app.modelsError != nil {
             return L10n.t("chat.connectfailed", lang)
@@ -315,7 +315,7 @@ struct ChatView: View {
         guard !streaming else { return }
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
-        guard let model = app.selectedModel else {
+        guard let entry = app.selectedEntry else {
             alert = .info(L10n.t("chat.selectmodelfirst", lang))
             return
         }
@@ -340,15 +340,36 @@ struct ChatView: View {
         currentJobID = nil
         persist()
 
-        let payload = app.buildPayload(modelID: model.id, history: messages)
-        let server = app.server
-        let token = app.token
-        startRequest(payload: payload, server: server, token: token, assistantID: assistantID)
+        startRequest(entry: entry, history: messages, assistantID: assistantID)
     }
 
-    private func startRequest(payload: [String: Any], server: String, token: String, assistantID: UUID) {
+    private func startRequest(entry: ModelEntry, history: [ChatMessage], assistantID: UUID) {
+        let server = app.server
+        let token = app.token
         streamTask = Task { @MainActor in
             do {
+                if entry.isCloud {
+                    guard let provider = app.providers.first(where: { $0.id == entry.providerID && $0.enabled }) else {
+                        throw APIError.transport(L10n.t("provider.missing", lang))
+                    }
+                    var webContext: String?
+                    if app.webSearch {
+                        let query = history.last(where: { $0.isUser })?.content ?? ""
+                        if !query.isEmpty {
+                            let raw = try? await APIClient.shared.searchWeb(server: server, token: token, query: query)
+                            webContext = app.searchContext(from: raw ?? "")
+                        }
+                    }
+                    let payload = app.buildPayload(entry: entry, history: history, webContext: webContext)
+                    try await APIClient.shared.streamExternalChat(provider: provider, payload: payload) { content, reasoning in
+                        self.applyDelta(content: content, reasoning: reasoning, assistantID: assistantID)
+                    }
+                    guard !Task.isCancelled else { return }
+                    finish(assistantID: assistantID)
+                    return
+                }
+
+                let payload = app.buildPayload(entry: entry, history: history)
                 let jobID = try await APIClient.shared.createChatJob(server: server, token: token, payload: payload)
                 guard !Task.isCancelled else {
                     await APIClient.shared.cancelJob(server: server, token: token, jobID: jobID)
@@ -378,6 +399,12 @@ struct ChatView: View {
                 fail(assistantID: assistantID, message: app.friendly(error))
             }
         }
+    }
+
+    private func applyDelta(content: String, reasoning: String, assistantID: UUID) {
+        guard streaming, let index = messages.firstIndex(where: { $0.id == assistantID }) else { return }
+        if !content.isEmpty { messages[index].content += content }
+        if !reasoning.isEmpty { messages[index].reasoning += reasoning }
     }
 
     private func apply(status: JobStatus, assistantID: UUID) {

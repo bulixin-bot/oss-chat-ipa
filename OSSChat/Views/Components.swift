@@ -211,6 +211,7 @@ struct ErrorBanner: View {
 struct LanguageMenu: View {
     @EnvironmentObject private var app: AppModel
     var compact = false
+    @State private var showReplyLanguage = false
 
     init(compact: Bool = false) {
         self.compact = compact
@@ -230,6 +231,13 @@ struct LanguageMenu: View {
                     }
                 }
             }
+            Divider()
+            Button {
+                showReplyLanguage = true
+            } label: {
+                Label("\(L10n.t("settings.replyLanguage", app.effectiveLanguage)) · \(app.replyLanguageName)",
+                      systemImage: "character.bubble")
+            }
         } label: {
             HStack(spacing: 5) {
                 Image(systemName: "globe")
@@ -245,6 +253,9 @@ struct LanguageMenu: View {
             .background(Theme.card.opacity(0.7))
             .clipShape(Capsule())
             .overlay(Capsule().stroke(Theme.border, lineWidth: 1))
+        }
+        .sheet(isPresented: $showReplyLanguage) {
+            ReplyLanguagePickerView().environmentObject(app)
         }
     }
 

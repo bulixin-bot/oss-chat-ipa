@@ -64,6 +64,10 @@ final class AppModel: ObservableObject {
         static let nickname = "oss.nickname"
         static let instructions = "oss.instructions"
         static let replyStyle = "oss.replyStyle"
+        static let replyLanguage = "oss.replyLanguage"
+        static let selectedProvider = "oss.selectedProvider"
+        static let cloudProviders = "oss.cloudProviders"
+        static let cloudSeeded = "oss.cloudSeeded"
     }
 
     private let defaults = UserDefaults.standard
@@ -81,6 +85,9 @@ final class AppModel: ObservableObject {
     @Published var language: InAppLanguage { didSet { defaults.set(language.rawValue, forKey: Keys.language) } }
     @Published var fontScale: Double { didSet { defaults.set(fontScale, forKey: Keys.fontScale) } }
     @Published var selectedModelID: String { didSet { defaults.set(selectedModelID, forKey: Keys.selectedModel) } }
+    @Published var selectedProviderID: String { didSet { defaults.set(selectedProviderID, forKey: Keys.selectedProvider) } }
+    @Published var replyLanguageCode: String { didSet { defaults.set(replyLanguageCode, forKey: Keys.replyLanguage) } }
+    @Published var providers: [CloudProvider] { didSet { saveProviders() } }
     @Published var deepThink: Bool { didSet { defaults.set(deepThink, forKey: Keys.deepThink) } }
     @Published var webSearch: Bool { didSet { defaults.set(webSearch, forKey: Keys.webSearch) } }
     @Published var kbEnabled: Bool { didSet { defaults.set(kbEnabled, forKey: Keys.kbEnabled) } }
@@ -106,6 +113,24 @@ final class AppModel: ObservableObject {
         let scale = defaults.double(forKey: Keys.fontScale)
         fontScale = scale <= 0 ? 1.0 : scale
         selectedModelID = defaults.string(forKey: Keys.selectedModel) ?? ""
+        selectedProviderID = defaults.string(forKey: Keys.selectedProvider) ?? "internal"
+        replyLanguageCode = defaults.string(forKey: Keys.replyLanguage) ?? ""
+        let storedProviders: [CloudProvider]
+        if let data = defaults.data(forKey: Keys.cloudProviders),
+           let decoded = try? JSONDecoder().decode([CloudProvider].self, from: data) {
+            storedProviders = decoded
+        } else {
+            storedProviders = []
+        }
+        if storedProviders.isEmpty && !defaults.bool(forKey: Keys.cloudSeeded) {
+            providers = CloudProvider.builtInPresets()
+            defaults.set(true, forKey: Keys.cloudSeeded)
+            if let data = try? JSONEncoder().encode(providers) {
+                defaults.set(data, forKey: Keys.cloudProviders)
+            }
+        } else {
+            providers = storedProviders
+        }
         deepThink = defaults.object(forKey: Keys.deepThink) == nil ? true : defaults.bool(forKey: Keys.deepThink)
         webSearch = defaults.bool(forKey: Keys.webSearch)
         kbEnabled = defaults.object(forKey: Keys.kbEnabled) == nil ? true : defaults.bool(forKey: Keys.kbEnabled)
@@ -126,13 +151,103 @@ final class AppModel: ObservableObject {
         }
     }
 
-    var selectedModel: ChatModel? {
-        if let model = models.first(where: { $0.id == selectedModelID }) { return model }
-        return models.first
+    var internalEntries: [ModelEntry] {
+        models.map {
+            ModelEntry(providerID: "internal", providerName: "OSS Server",
+                       modelID: $0.id, displayName: $0.displayName, isCloud: false)
+        }
+    }
+
+    var cloudEntries: [ModelEntry] {
+        providers.filter { $0.enabled }.flatMap { provider in
+            provider.models.map { model in
+                ModelEntry(providerID: provider.id, providerName: provider.name,
+                           modelID: model, displayName: ChatModel.friendlyName(for: model),
+                           isCloud: true)
+            }
+        }
+    }
+
+    var allEntries: [ModelEntry] { internalEntries + cloudEntries }
+
+    var modelSections: [ModelSection] {
+        var sections: [ModelSection] = []
+        if !internalEntries.isEmpty {
+            sections.append(ModelSection(id: "internal", title: "OSS Server",
+                                         subtitle: L10n.t("model.internal.hint", effectiveLanguage),
+                                         entries: internalEntries))
+        }
+        for provider in providers where provider.enabled && !provider.models.isEmpty {
+            sections.append(ModelSection(
+                id: provider.id,
+                title: provider.name,
+                subtitle: provider.note.isEmpty ? L10n.t("model.cloud.hint", effectiveLanguage) : provider.note,
+                entries: provider.models.map {
+                    ModelEntry(providerID: provider.id, providerName: provider.name,
+                               modelID: $0, displayName: ChatModel.friendlyName(for: $0),
+                               isCloud: true)
+                }
+            ))
+        }
+        return sections
+    }
+
+    func filteredSections(_ query: String) -> [ModelSection] {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return modelSections }
+        return modelSections.compactMap { section in
+            let entries = section.entries.filter {
+                $0.modelID.localizedCaseInsensitiveContains(q)
+                    || $0.displayName.localizedCaseInsensitiveContains(q)
+                    || $0.providerName.localizedCaseInsensitiveContains(q)
+            }
+            guard !entries.isEmpty else { return nil }
+            return ModelSection(id: section.id, title: section.title,
+                                subtitle: section.subtitle, entries: entries)
+        }
+    }
+
+    var selectedEntry: ModelEntry? {
+        if selectedProviderID == "internal" {
+            if let model = models.first(where: { $0.id == selectedModelID }) {
+                return ModelEntry(providerID: "internal", providerName: "OSS Server",
+                                  modelID: model.id, displayName: model.displayName, isCloud: false)
+            }
+            return internalEntries.first
+        }
+        if let provider = providers.first(where: { $0.id == selectedProviderID && $0.enabled }),
+           let model = provider.models.first(where: { $0 == selectedModelID }) {
+            return ModelEntry(providerID: provider.id, providerName: provider.name,
+                              modelID: model, displayName: ChatModel.friendlyName(for: model),
+                              isCloud: true)
+        }
+        return internalEntries.first ?? cloudEntries.first
     }
 
     var selectedModelName: String {
-        selectedModel?.shortName ?? L10n.t("chat.model", effectiveLanguage)
+        selectedEntry?.shortName ?? L10n.t("chat.model", effectiveLanguage)
+    }
+
+    var selectedProviderName: String {
+        selectedEntry?.providerName ?? ""
+    }
+
+    var replyLanguage: ReplyLanguage { LanguageCatalog.find(replyLanguageCode) }
+
+    var replyLanguageName: String {
+        let language = replyLanguage
+        if language.code.isEmpty {
+            return L10n.t("settings.replyLanguage.follow", effectiveLanguage)
+                + " · " + (effectiveLanguage == .en ? "English" : "简体中文")
+        }
+        return language.nativeName
+    }
+
+    var totalModelCount: Int { allEntries.count }
+
+    func select(_ entry: ModelEntry) {
+        selectedProviderID = entry.providerID
+        selectedModelID = entry.modelID
     }
 
     func login(email: String, password: String) async throws {
@@ -174,10 +289,14 @@ final class AppModel: ObservableObject {
         let list = try await APIClient.shared.fetchModels(server: server, token: token)
         models = sortedModels(list)
         modelsError = nil
-        if !selectedModelID.isEmpty, models.contains(where: { $0.id == selectedModelID }) {
-            return
+        if selectedProviderID == "internal" {
+            if selectedModelID.isEmpty || !models.contains(where: { $0.id == selectedModelID }) {
+                selectedModelID = models.first?.id ?? ""
+            }
+        } else if !providers.contains(where: { $0.id == selectedProviderID && $0.enabled }) {
+            selectedProviderID = "internal"
+            selectedModelID = models.first?.id ?? ""
         }
-        selectedModelID = models.first?.id ?? ""
     }
 
     func refreshModels() async {
@@ -191,16 +310,63 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func applyServer(_ value: String) async {
-        let clean = APIClient.normalizedServer(value)
-        server = clean
-        await refreshModels()
+    func saveProviders() {
+        if let data = try? JSONEncoder().encode(providers) {
+            defaults.set(data, forKey: Keys.cloudProviders)
+        }
+    }
+
+    func updateProvider(_ provider: CloudProvider) {
+        if let index = providers.firstIndex(where: { $0.id == provider.id }) {
+            providers[index] = provider
+        } else {
+            providers.append(provider)
+        }
+        if selectedProviderID == provider.id {
+            if !provider.enabled {
+                selectedProviderID = "internal"
+                selectedModelID = models.first?.id ?? ""
+            } else if !provider.models.contains(selectedModelID) {
+                selectedModelID = provider.models.first ?? ""
+            }
+        }
+    }
+
+    func deleteProvider(_ id: String) {
+        providers.removeAll(where: { $0.id == id })
+        if selectedProviderID == id {
+            selectedProviderID = "internal"
+            selectedModelID = models.first?.id ?? ""
+        }
+    }
+
+    func restoreBuiltInProviders() {
+        var existing = Set(providers.map { $0.id })
+        for preset in CloudProvider.builtInPresets() where !existing.contains(preset.id) {
+            providers.append(preset)
+            existing.insert(preset.id)
+        }
+    }
+
+    func refreshModels(for provider: CloudProvider) async throws -> [String] {
+        let list = try await APIClient.shared.fetchExternalModels(provider: provider)
+        return list
+    }
+
+    func applyExternalModels(_ models: [String], to providerID: String) {
+        guard let index = providers.firstIndex(where: { $0.id == providerID }) else { return }
+        providers[index].models = models
+        if selectedProviderID == providerID,
+           !models.contains(selectedModelID) {
+            selectedModelID = models.first ?? ""
+        }
     }
 
     func logout(clearHistory: Bool = false) {
         token = ""
         email = ""
         models = []
+        selectedProviderID = "internal"
         selectedModelID = ""
         modelsError = nil
         loginStatus = nil
@@ -209,11 +375,13 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func buildPayload(modelID: String, history: [ChatMessage]) -> [String: Any] {
+    func buildPayload(entry: ModelEntry, history: [ChatMessage], webContext: String? = nil) -> [String: Any] {
         var messages: [[String: Any]] = []
-        let behavior = behaviorPrompt(modelID: modelID)
-        messages.append(["role": "system", "content": behavior])
+        messages.append(["role": "system", "content": behaviorPrompt(modelID: entry.modelID)])
         messages.append(["role": "system", "content": safetyPrompt()])
+        if let webContext, !webContext.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            messages.append(["role": "system", "content": webContext])
+        }
         for message in history {
             guard message.role == "user" || message.role == "assistant" else { continue }
             let content = message.content.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -222,12 +390,19 @@ final class AppModel: ObservableObject {
         }
 
         var payload: [String: Any] = [
-            "model": modelID,
+            "model": entry.modelID,
             "stream": true,
-            "messages": messages,
-            "features": ["web_search": webSearch]
+            "messages": messages
         ]
 
+        if entry.isCloud {
+            if deepThink {
+                payload["reasoning_effort"] = "high"
+            }
+            return payload
+        }
+
+        payload["features"] = ["web_search": webSearch]
         if deepThink && kbEnabled {
             payload["files"] = [[
                 "type": "collection",
@@ -238,13 +413,40 @@ final class AppModel: ObservableObject {
         return payload
     }
 
+    func searchContext(from body: String) -> String {
+        guard let data = body.data(using: .utf8),
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let results = root["results"] as? [Any], !results.isEmpty else {
+            return ""
+        }
+        var lines = ["以下是联网搜索结果，可作为参考，注意核对时效和来源："]
+        for item in results.prefix(4) {
+            guard let object = item as? [String: Any] else { continue }
+            let title = (object["title"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            let snippet = (object["snippet"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            let url = (object["url"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            if title.isEmpty && snippet.isEmpty { continue }
+            lines.append("- " + (title.isEmpty ? "未命名来源" : title))
+            if !snippet.isEmpty { lines.append("  " + snippet) }
+            if !url.isEmpty { lines.append("  " + url) }
+        }
+        return lines.count > 1 ? lines.joined(separator: "\n") : ""
+    }
+
     func behaviorPrompt(modelID: String) -> String {
         let isEnglish = effectiveLanguage == .en
+        let reply = replyLanguage
         var prompt: String
-        if isEnglish {
-            prompt = "Always answer in English unless the user explicitly asks for another language."
-        } else {
+        if reply.code.isEmpty {
+            prompt = isEnglish
+                ? "Always answer in English unless the user explicitly asks for another language."
+                : "请始终用简体中文回答，除非用户明确要求其他语言。"
+        } else if reply.code == "zh-Hans" {
             prompt = "请始终用简体中文回答，除非用户明确要求其他语言。"
+        } else if reply.code == "zh-Hant" {
+            prompt = "請始終用繁體中文回答，除非使用者明確要求其他語言。"
+        } else {
+            prompt = "Always answer in \(reply.englishName) unless the user explicitly asks for another language."
         }
         if !nickname.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             prompt += isEnglish ? "\nAddress me as \"\(nickname)\"." : "\n请称呼我为“\(nickname)”。"
