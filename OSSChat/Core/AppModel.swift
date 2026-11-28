@@ -146,6 +146,7 @@ final class AppModel: ObservableObject {
         replyStyle = ReplyStyle(rawValue: defaults.integer(forKey: Keys.replyStyle)) ?? .balanced
         liquidGlass = defaults.object(forKey: Keys.liquidGlass) == nil ? true : defaults.bool(forKey: Keys.liquidGlass)
         removeCloudImageProvider()
+        removeOvhProvider()
     }
 
     /// 2026-11-28 实测上游无可用图像账号，移除生图分组，避免选中必然失败的模型。
@@ -154,6 +155,17 @@ final class AppModel: ObservableObject {
             providers.removeAll { $0.id == ImageModels.providerID }
         }
         if selectedProviderID == ImageModels.providerID {
+            selectedProviderID = "internal"
+            selectedModelID = models.first?.id ?? ""
+        }
+    }
+
+    /// 2026-11-28：移除 OVHcloud 免费通道。
+    private func removeOvhProvider() {
+        if providers.contains(where: { $0.id == "ovh-free" }) {
+            providers.removeAll { $0.id == "ovh-free" }
+        }
+        if selectedProviderID == "ovh-free" {
             selectedProviderID = "internal"
             selectedModelID = models.first?.id ?? ""
         }

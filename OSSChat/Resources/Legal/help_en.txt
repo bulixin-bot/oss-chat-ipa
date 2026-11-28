@@ -9,7 +9,7 @@ OSS Chat iOS Help
 2. Models
 1. The model button above the input box groups models by source:
    - OSS Server: models provided by the server you signed in to.
-   - Cloud models: DeepSeek Official, NVIDIA, Google Gemini, OVHcloud Free, and Pollinations Free.
+   - Cloud models: DeepSeek Official, NVIDIA, Google Gemini, and Pollinations Free.
 2. Cloud models work immediately; you do not need to enter a Base URL or key. Built-in endpoints ship with a key.
 3. "Manage cloud models" at the bottom of the picker lets you:
    - view, enable, disable, or delete built-in endpoints;
@@ -41,7 +41,7 @@ OSS Chat iOS Help
 6. Common issues
 1. Empty model list: check network and sign-in, then refresh from the model picker. Cloud models should still appear unless every endpoint is disabled.
 2. Cloud model 401/403: open "Manage cloud models" and check the API key. A revoked built-in key must be replaced.
-3. Cloud model timeout: switch providers or turn off Deep Think. OVHcloud Free is limited to about 2 RPM/IP.
+3. Cloud model timeout: switch providers or turn off Deep Think. Pollinations Free is a light fallback channel.
 4. Sign-in failure: check the account, password, server URL, and server status.
 5. No server field in Settings: intentional. Sign out, then edit it under "Advanced" on the login screen.
 6. A free Apple ID signature expires after 7 days. Re-sign with Sideloadly or AltStore; you do not need to download the IPA again.

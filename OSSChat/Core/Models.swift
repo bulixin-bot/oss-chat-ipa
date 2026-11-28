@@ -434,36 +434,6 @@ struct CloudProvider: Identifiable, Codable, Hashable {
                 streaming: false
             ),
             CloudProvider(
-                id: ImageModels.providerID,
-                name: "云端生图",
-                baseURL: "https://siliconnel.top/oss-api",
-                apiKey: "",
-                models: ImageModels.ids,
-                builtin: true,
-                enabled: true,
-                note: "服务端代理 · GPT Image",
-                fixedModels: true,
-                streaming: false
-            ),
-            CloudProvider(
-                id: "ovh-free",
-                name: "OVHcloud 免费",
-                baseURL: "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
-                apiKey: "",
-                models: [
-                    "Qwen3.5-397B-A17B",
-                    "DeepSeek-V4.1-Flash-1017",
-                    "gpt-oss-120b",
-                    "Qwen3.5-9B",
-                    "Mistral-Small-3.2-24B-Instruct-2506",
-                    "Qwen3.6-27B"
-                ],
-                builtin: true,
-                enabled: true,
-                note: "免 Key · 约 2 RPM/IP",
-                fixedModels: true
-            ),
-            CloudProvider(
                 id: "pollinations-free",
                 name: "Pollinations 免费云端",
                 baseURL: "https://text.pollinations.ai/openai",
