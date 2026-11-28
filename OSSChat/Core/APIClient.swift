@@ -61,11 +61,17 @@ final class APIClient {
         throw APIError.missingToken
     }
 
-    func signup(server: String, name: String, email: String, password: String) async throws -> String {
+    func sendEmailCode(server: String, email: String) async throws {
+        let body: [String: Any] = ["email": email]
+        _ = try await request(server: server, path: "/api/email/send-code", method: "POST", token: nil, body: body)
+    }
+
+    func signup(server: String, name: String, email: String, password: String, verificationCode: String) async throws -> String {
         let body: [String: Any] = [
             "name": name,
             "email": email,
             "password": password,
+            "verification_code": verificationCode,
             "profile_image_url": "/user.png"
         ]
         let data = try await request(server: server, path: "/api/v1/auths/signup", method: "POST", token: nil, body: body)
@@ -467,6 +473,8 @@ final class APIClient {
         if let data = trimmed.data(using: .utf8),
            let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
             if let detail = object["detail"] as? String, !detail.isEmpty { return detail }
+            if let detail = object["detail"] as? [String: Any],
+               let message = detail["message"] as? String, !message.isEmpty { return message }
             if let error = object["error"] as? [String: Any],
                let message = error["message"] as? String, !message.isEmpty { return message }
             if let message = object["message"] as? String, !message.isEmpty { return message }

@@ -300,12 +300,16 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func register(name: String, email: String, password: String) async throws {
+    func sendEmailCode(email: String) async throws {
+        try await APIClient.shared.sendEmailCode(server: server, email: email)
+    }
+
+    func register(name: String, email: String, password: String, verificationCode: String) async throws {
         isAuthenticating = true
         loginStatus = L10n.t("login.connecting", effectiveLanguage)
         defer { isAuthenticating = false }
         do {
-            let newToken = try await APIClient.shared.signup(server: server, name: name, email: email, password: password)
+            let newToken = try await APIClient.shared.signup(server: server, name: name, email: email, password: password, verificationCode: verificationCode)
             token = newToken
             self.email = email
             try await loadModels()

@@ -335,6 +335,9 @@ struct RegisterView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
     @State private var email = ""
+    @State private var code = ""
+    @State private var sendingCode = false
+    @State private var codeSent = false
     @State private var password = ""
     @State private var confirm = ""
     @State private var errorMessage: String?
@@ -387,6 +390,30 @@ struct RegisterView: View {
                             .disableAutocorrection(true)
                     }
 
+                    FieldLabel(text: L10n.t("login.emailCode", app.effectiveLanguage))
+                    HStack(spacing: 8) {
+                        InputShell {
+                            TextField(L10n.t("login.emailCode.placeholder", app.effectiveLanguage), text: $code)
+                                .keyboardType(.numberPad)
+                                .textInputAutocapitalization(.never)
+                                .disableAutocorrection(true)
+                        }
+                        Button(action: sendCode) {
+                            Text(sendingCode
+                                 ? L10n.t("login.sendingCode", app.effectiveLanguage)
+                                 : (codeSent ? L10n.t("login.codeSent", app.effectiveLanguage) : L10n.t("login.sendCode", app.effectiveLanguage)))
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundColor(codeSent ? Theme.secondaryText : Theme.accent)
+                                .padding(.horizontal, 12)
+                                .frame(height: 50)
+                                .background(Theme.card)
+                                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(Theme.border, lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(sendingCode || loading)
+                    }
+
                     FieldLabel(text: L10n.t("login.password", app.effectiveLanguage))
                     InputShell {
                         SecureField(L10n.t("login.password.placeholder", app.effectiveLanguage), text: $password)
@@ -427,6 +454,26 @@ struct RegisterView: View {
         .interactiveDismissDisabled(loading)
     }
 
+    private func sendCode() {
+        dismissKeyboard()
+        errorMessage = nil
+        let cleanEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanEmail.isEmpty else {
+            errorMessage = L10n.t("login.fillall", app.effectiveLanguage)
+            return
+        }
+        sendingCode = true
+        Task {
+            defer { sendingCode = false }
+            do {
+                try await app.sendEmailCode(email: cleanEmail)
+                codeSent = true
+            } catch {
+                errorMessage = app.friendly(error)
+            }
+        }
+    }
+
     private func register() {
         dismissKeyboard()
         errorMessage = nil
@@ -444,11 +491,16 @@ struct RegisterView: View {
             errorMessage = L10n.t("login.password.tooshort", app.effectiveLanguage)
             return
         }
+        let cleanCode = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanCode.isEmpty else {
+            errorMessage = L10n.t("login.codeRequired", app.effectiveLanguage)
+            return
+        }
         loading = true
         Task {
             defer { loading = false }
             do {
-                try await app.register(name: cleanName, email: cleanEmail, password: password)
+                try await app.register(name: cleanName, email: cleanEmail, password: password, verificationCode: cleanCode)
                 dismiss()
             } catch {
                 errorMessage = app.friendly(error)
