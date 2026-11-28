@@ -137,7 +137,6 @@
     <string name="ui_update_notes">更新内容：\n%1$s</string>
     <string name="ui_update_no_url">（更新地址暂未配置）</string>
     <string name="ui_cannot_open_link">无法打开下载链接</string>
-    <string name="ui_free_api_keys">免费 API Key 注册</string>
     <string name="ui_error">错误</string>
     <string name="ui_personalization_set">已设置</string>
     <string name="ui_personalization_not_set">未设置</string>

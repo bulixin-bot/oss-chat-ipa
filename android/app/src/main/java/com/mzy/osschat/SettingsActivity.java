@@ -137,31 +137,6 @@ public class SettingsActivity extends Activity {
     private void buildHelpSection() {
         LinearLayout card = addCard();
         addRow(card, 0, getString(R.string.settings_help_feedback), "", v -> showHelp());
-        addDivider(card);
-        addRowTextIcon(card, "🔑", getString(R.string.ui_free_api_keys), "Gemini / Groq / SiliconFlow / 智谱 / 百炼 / OpenRouter",
-                v -> showFreeKeyLinks());
-    }
-
-    private void showFreeKeyLinks() {
-        String[] names = {
-                "Google Gemini / AI Studio",
-                "Groq",
-                "SiliconFlow 硅基流动",
-                "智谱 BigModel",
-                "阿里云百炼",
-                "OpenRouter"
-        };
-        String[] urls = {
-                "https://aistudio.google.com/app/apikey",
-                "https://console.groq.com/keys",
-                "https://cloud.siliconflow.cn/account/ak",
-                "https://open.bigmodel.cn/usercenter/apikeys",
-                "https://bailian.console.aliyun.com/",
-                "https://openrouter.ai/keys"
-        };
-        DsDialog.list(this, getString(R.string.ui_free_api_keys), names, which -> {
-            if (which >= 0 && which < urls.length) openUrl(urls[which]);
-        }, -1);
     }
 
     private void buildLogoutSection() {
@@ -352,9 +327,10 @@ public class SettingsActivity extends Activity {
     private String languageLabel() {
         String tag = AppLanguage.currentTag(this);
         if (tag.isEmpty()) {
-            return getString(R.string.settings_system) + " · " + AppLanguage.displayName(this, "");
+            return AppLanguage.flagFor("") + " " + getString(R.string.settings_system) + " · "
+                    + AppLanguage.displayName(this, "");
         }
-        return AppLanguage.displayName(this, tag);
+        return AppLanguage.flagFor(tag) + " " + AppLanguage.displayName(this, tag);
     }
 
     private String appearanceLabel() {

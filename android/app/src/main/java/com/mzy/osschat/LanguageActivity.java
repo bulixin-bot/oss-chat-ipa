@@ -84,34 +84,11 @@ public class LanguageActivity extends Activity {
 
     private void rebuild() {
         rows.clear();
-        String current = AppLanguage.currentTag(this);
-        if (query.isEmpty()) {
-            rows.add(Row.header(getString(R.string.settings_common_languages)));
-            rows.add(Row.lang(new AppLanguage.Lang("", systemName(), "")));
-            for (AppLanguage.Lang lang : AppLanguage.common(this)) {
-                rows.add(Row.lang(lang));
-            }
-            rows.add(Row.header(getString(R.string.settings_all_languages)));
-            Set<String> commonTags = new HashSet<>();
-            commonTags.add("");
-            for (String tag : AppLanguage.COMMON) commonTags.add(tag);
-            for (AppLanguage.Lang lang : AppLanguage.all(this)) {
-                if (!commonTags.contains(lang.tag)) rows.add(Row.lang(lang));
-            }
-        } else {
-            List<AppLanguage.Lang> all = new ArrayList<>();
-            Set<String> seen = new HashSet<>();
-            all.add(new AppLanguage.Lang("", systemName(), ""));
-            seen.add("");
-            for (AppLanguage.Lang lang : AppLanguage.common(this)) {
-                if (seen.add(lang.tag)) all.add(lang);
-            }
-            for (AppLanguage.Lang lang : AppLanguage.all(this)) {
-                if (seen.add(lang.tag)) all.add(lang);
-            }
-            for (AppLanguage.Lang lang : all) {
-                if (matches(lang)) rows.add(Row.lang(lang));
-            }
+        List<AppLanguage.Lang> supported = new ArrayList<>();
+        supported.add(new AppLanguage.Lang("", systemName(), "", "🌐"));
+        for (AppLanguage.Lang lang : AppLanguage.common(this)) supported.add(lang);
+        for (AppLanguage.Lang lang : supported) {
+            if (matches(lang)) rows.add(Row.lang(lang));
         }
         adapter.notifyDataSetChanged();
     }
@@ -170,9 +147,11 @@ public class LanguageActivity extends Activity {
             if (view == null || view instanceof TextView) {
                 view = LayoutInflater.from(LanguageActivity.this).inflate(R.layout.item_language, parent, false);
             }
+            TextView flag = view.findViewById(R.id.tvLanguageFlag);
             TextView name = view.findViewById(R.id.tvLanguageName);
             TextView code = view.findViewById(R.id.tvLanguageCode);
             TextView check = view.findViewById(R.id.tvLanguageCheck);
+            flag.setText(row.lang.flag);
             name.setText(row.lang.name);
             code.setText(row.lang.tag.isEmpty() ? "SYS" : row.lang.tag);
             boolean selected = row.lang.tag.equals(AppLanguage.currentTag(LanguageActivity.this));

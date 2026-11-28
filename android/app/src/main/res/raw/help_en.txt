@@ -48,7 +48,6 @@ OSS Chat Help
 7.4 Google Gemini image models have been removed from the App; the image section no longer shows Google image generation.
 8. The image models are limited to Sana Free, Sana Anime, Sana Realistic, and Sana Illustration. Select one and enter a scene description to generate an image. Chinese descriptions are automatically translated into English first to avoid literal translation issues. The free version allows about 1 image per 45 seconds, and image mode does not support attachments.
 9. Tap a generated image to preview it full-screen in the App. "Save to Gallery" on the right side of the preview saves it to the system gallery. Free-version images include a pollinations.ai watermark in the lower-right corner.
-10. Under Settings → Help & Feedback → Free API Key Signup, you can open the official API key pages for Gemini, Groq, SiliconFlow, Zhipu, Bailian, and OpenRouter.
 
 8. Common Questions
 1. The model button does not respond: first check whether the model list is empty and tap "Refresh Model List". If it is still empty, check your network and sign-in status.

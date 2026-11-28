@@ -67,15 +67,35 @@ public final class AppLanguage {
         NATIVE.put("fi", "Suomi");
     }
 
+    private static final Map<String, String> FLAGS = new HashMap<>();
+    static {
+        FLAGS.put("zh-CN", "🇨🇳"); FLAGS.put("zh-TW", "🇨🇳");
+        FLAGS.put("en", "🇬🇧"); FLAGS.put("ja", "🇯🇵"); FLAGS.put("ko", "🇰🇷");
+        FLAGS.put("es", "🇪🇸"); FLAGS.put("fr", "🇫🇷"); FLAGS.put("de", "🇩🇪");
+        FLAGS.put("ru", "🇷🇺"); FLAGS.put("ar", "🇸🇦"); FLAGS.put("pt", "🇵🇹");
+        FLAGS.put("it", "🇮🇹"); FLAGS.put("hi", "🇮🇳"); FLAGS.put("bn", "🇧🇩");
+        FLAGS.put("ta", "🇮🇳"); FLAGS.put("te", "🇮🇳"); FLAGS.put("mr", "🇮🇳");
+        FLAGS.put("gu", "🇮🇳"); FLAGS.put("pa", "🇮🇳"); FLAGS.put("ur", "🇵🇰");
+        FLAGS.put("th", "🇹🇭"); FLAGS.put("vi", "🇻🇳"); FLAGS.put("id", "🇮🇩");
+        FLAGS.put("ms", "🇲🇾"); FLAGS.put("fil", "🇵🇭"); FLAGS.put("tr", "🇹🇷");
+        FLAGS.put("nl", "🇳🇱"); FLAGS.put("pl", "🇵🇱"); FLAGS.put("uk", "🇺🇦");
+        FLAGS.put("fa", "🇮🇷"); FLAGS.put("he", "🇮🇱"); FLAGS.put("sw", "🇰🇪");
+        FLAGS.put("ro", "🇷🇴"); FLAGS.put("hu", "🇭🇺"); FLAGS.put("cs", "🇨🇿");
+        FLAGS.put("el", "🇬🇷"); FLAGS.put("sv", "🇸🇪"); FLAGS.put("da", "🇩🇰");
+        FLAGS.put("no", "🇳🇴"); FLAGS.put("fi", "🇫🇮");
+    }
+
     public static final class Lang {
         public final String tag;
         public final String name;
         public final String englishName;
+        public final String flag;
 
-        Lang(String tag, String name, String englishName) {
+        Lang(String tag, String name, String englishName, String flag) {
             this.tag = tag;
             this.name = name;
             this.englishName = englishName;
+            this.flag = flag;
         }
     }
 
@@ -99,6 +119,12 @@ public final class AppLanguage {
     }
 
     /** 语言名称使用该语言自己的写法；界面文案由资源文件翻译。 */
+    public static String flagFor(String tag) {
+        if (tag == null || tag.trim().isEmpty()) return "🌐";
+        String flag = FLAGS.get(tag);
+        return flag == null ? "🌐" : flag;
+    }
+
     public static String displayName(Context c, String tag) {
         if (tag == null || tag.trim().isEmpty()) {
             return DEVICE_DEFAULT.getDisplayName(DEVICE_DEFAULT);
@@ -154,6 +180,6 @@ public final class AppLanguage {
         }
         if (nativeName == null || nativeName.trim().isEmpty()) nativeName = tag;
         String english = l.getDisplayLanguage(Locale.ENGLISH);
-        return new Lang(tag, nativeName, english == null ? "" : english);
+        return new Lang(tag, nativeName, english == null ? "" : english, flagFor(tag));
     }
 }
