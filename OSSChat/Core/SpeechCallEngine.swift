@@ -165,6 +165,7 @@ final class SpeechCallEngine: NSObject, ObservableObject, AVSpeechSynthesizerDel
             audioEngine.stop()
         }
         audioEngine.inputNode.removeTap(onBus: 0)
+        audioEngine.reset()
         recognitionRequest?.endAudio()
         recognitionRequest = nil
         recognitionTask?.cancel()
@@ -235,6 +236,8 @@ final class SpeechCallEngine: NSObject, ObservableObject, AVSpeechSynthesizerDel
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             self.isSpeaking = false
+            // 释放 TTS 的音频会话，下一轮重新激活后再开麦。
+            try? self.audioSession.setActive(false, options: .notifyOthersOnDeactivation)
             self.onSpeakingDone?()
         }
     }

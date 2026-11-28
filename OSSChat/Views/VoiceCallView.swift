@@ -120,7 +120,7 @@ struct VoiceCallView: View {
                     }
                 }
 
-                Text(tr("点按圆球可打断 AI", "Tap the orb to interrupt"))
+                Text(tr("点按圆球可打断 AI 或重新聆听", "Tap the orb to interrupt or restart listening"))
                     .font(.system(size: 10))
                     .foregroundColor(Color(hex: 0x6F7587))
                     .padding(.top, 16)
@@ -454,6 +454,11 @@ struct VoiceCallView: View {
             }
             state = .listening
             transcript = lastUserLine
+            speech.startListening()
+        } else if !muted {
+            // 自动聆听卡住时，点圆球强制重开麦克风。
+            speech.stopListening()
+            state = .listening
             speech.startListening()
         }
     }
