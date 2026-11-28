@@ -123,9 +123,10 @@ final class AppModel: ObservableObject {
             storedProviders = []
         }
         if storedProviders.isEmpty && !defaults.bool(forKey: Keys.cloudSeeded) {
-            providers = CloudProvider.builtInPresets()
+            let seeds = CloudProvider.builtInPresets()
+            providers = seeds
             defaults.set(true, forKey: Keys.cloudSeeded)
-            if let data = try? JSONEncoder().encode(providers) {
+            if let data = try? JSONEncoder().encode(seeds) {
                 defaults.set(data, forKey: Keys.cloudProviders)
             }
         } else {
