@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Setări</string>
+    <string name="settings_account">Cont</string>
+    <string name="settings_account_manage">Cont</string>
+    <string name="settings_data_manage">Date</string>
+    <string name="settings_app">Aplicație</string>
+    <string name="settings_language">Limbă</string>
+    <string name="settings_appearance">Aspect</string>
+    <string name="settings_font_size">Dimensiune font</string>
+    <string name="settings_personalization">Personalizare</string>
+    <string name="settings_knowledge">Bază de cunoștințe</string>
+    <string name="settings_voice">Voce</string>
+    <string name="settings_voice_style">Voce de citire</string>
+    <string name="settings_about">Despre</string>
+    <string name="settings_check_update">Verifică actualizările</string>
+    <string name="settings_terms">Termeni de serviciu</string>
+    <string name="settings_help_feedback">Ajutor și feedback</string>
+    <string name="settings_logout">Deconectare</string>
+    <string name="settings_system">Sistem</string>
+    <string name="settings_dark">Întunecat</string>
+    <string name="settings_default">Implicit</string>
+    <string name="settings_standard">Standard</string>
+    <string name="settings_small">Mic</string>
+    <string name="settings_large">Mare</string>
+    <string name="settings_choose_language">Alege limba</string>
+    <string name="settings_search_language">Caută limbi</string>
+    <string name="settings_common_languages">Limbi frecvente</string>
+    <string name="settings_all_languages">Toate limbile</string>
+</resources>

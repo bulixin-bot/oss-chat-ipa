@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">సెట్టింగ్‌లు</string>
+    <string name="settings_account">ఖాతా</string>
+    <string name="settings_account_manage">ఖాతా</string>
+    <string name="settings_data_manage">డేటా</string>
+    <string name="settings_app">యాప్</string>
+    <string name="settings_language">భాష</string>
+    <string name="settings_appearance">రూపం</string>
+    <string name="settings_font_size">ఫాంట్ పరిమాణం</string>
+    <string name="settings_personalization">వ్యక్తిగతీకరణ</string>
+    <string name="settings_knowledge">జ్ఞాన భాండాగారం</string>
+    <string name="settings_voice">వాయిస్</string>
+    <string name="settings_voice_style">చదివే వాయిస్</string>
+    <string name="settings_about">గురించి</string>
+    <string name="settings_check_update">అప్‌డేట్‌లు తనిఖీ</string>
+    <string name="settings_terms">సేవా నిబంధనలు</string>
+    <string name="settings_help_feedback">సహాయం &amp; అభిప్రాయం</string>
+    <string name="settings_logout">లాగ్ అవుట్</string>
+    <string name="settings_system">సిస్టమ్</string>
+    <string name="settings_dark">డార్క్</string>
+    <string name="settings_default">డిఫాల్ట్</string>
+    <string name="settings_standard">ప్రామాణికం</string>
+    <string name="settings_small">చిన్న</string>
+    <string name="settings_large">పెద్ద</string>
+    <string name="settings_choose_language">భాషను ఎంచుకోండి</string>
+    <string name="settings_search_language">భాషను వెతకండి</string>
+    <string name="settings_common_languages">సాధారణ భాషలు</string>
+    <string name="settings_all_languages">అన్ని భాషలు</string>
+</resources>

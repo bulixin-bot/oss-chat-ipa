@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="settings_account">खाता</string>
+    <string name="settings_account_manage">खाता</string>
+    <string name="settings_data_manage">डेटा</string>
+    <string name="settings_app">ऐप</string>
+    <string name="settings_language">भाषा</string>
+    <string name="settings_appearance">रूप</string>
+    <string name="settings_font_size">फ़ॉन्ट आकार</string>
+    <string name="settings_personalization">व्यक्तिगतकरण</string>
+    <string name="settings_knowledge">ज्ञान आधार</string>
+    <string name="settings_voice">आवाज़</string>
+    <string name="settings_voice_style">पढ़ने की आवाज़</string>
+    <string name="settings_about">परिचय</string>
+    <string name="settings_check_update">अपडेट जाँचें</string>
+    <string name="settings_terms">सेवा की शर्तें</string>
+    <string name="settings_help_feedback">सहायता और प्रतिक्रिया</string>
+    <string name="settings_logout">लॉग आउट</string>
+    <string name="settings_system">सिस्टम</string>
+    <string name="settings_dark">गहरा</string>
+    <string name="settings_default">डिफ़ॉल्ट</string>
+    <string name="settings_standard">मानक</string>
+    <string name="settings_small">छोटा</string>
+    <string name="settings_large">बड़ा</string>
+    <string name="settings_choose_language">भाषा चुनें</string>
+    <string name="settings_search_language">भाषा खोजें</string>
+    <string name="settings_common_languages">सामान्य भाषाएँ</string>
+    <string name="settings_all_languages">सभी भाषाएँ</string>
+</resources>

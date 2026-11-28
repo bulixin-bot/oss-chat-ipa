@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingLeft="0dp"
+    android:paddingRight="0dp"
+    android:paddingTop="4dp"
+    android:paddingBottom="2dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/ui_first_run_body"
+        android:textColor="#D6D8DE"
+        android:textSize="14sp"
+        android:lineSpacingExtra="4dp" />
+
+    <TextView
+        android:id="@+id/tvFirstAgreement"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:text="@string/ui_first_run_terms"
+        android:textColor="#7B93FF"
+        android:textSize="14sp"
+        android:background="?attr/selectableItemBackground" />
+
+    <TextView
+        android:id="@+id/tvFirstPrivacy"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:gravity="center_vertical"
+        android:text="@string/ui_first_run_privacy"
+        android:textColor="#7B93FF"
+        android:textSize="14sp"
+        android:background="?attr/selectableItemBackground" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="@string/ui_first_run_note"
+        android:textColor="#8A8F98"
+        android:textSize="12sp"
+        android:lineSpacingExtra="2dp" />
+</LinearLayout>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.OSSChat" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/ds_blue</item>
+        <item name="colorOnPrimary">@color/ds_white</item>
+        <item name="android:statusBarColor">@color/ds_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/ds_bg</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowBackground">@color/ds_bg</item>
+    </style>
+
+    <style name="DsButton" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/ds_blue</item>
+        <item name="android:textColor">@color/ds_white</item>
+        <item name="cornerRadius">26dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="DsChipButton" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textColor">@color/ds_text</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:paddingLeft">10dp</item>
+        <item name="android:paddingRight">10dp</item>
+        <item name="backgroundTint">@color/ds_chip</item>
+        <item name="cornerRadius">16dp</item>
+    </style>
+
+    <style name="DsFlatButton" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textColor">@color/ds_text</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:paddingLeft">10dp</item>
+        <item name="android:paddingRight">10dp</item>
+    </style>
+</resources>

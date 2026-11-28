@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Innstillinger</string>
+    <string name="settings_account">Konto</string>
+    <string name="settings_account_manage">Konto</string>
+    <string name="settings_data_manage">Data</string>
+    <string name="settings_app">App</string>
+    <string name="settings_language">Språk</string>
+    <string name="settings_appearance">Utseende</string>
+    <string name="settings_font_size">Skriftstørrelse</string>
+    <string name="settings_personalization">Personalisering</string>
+    <string name="settings_knowledge">Kunnskapsbase</string>
+    <string name="settings_voice">Stemme</string>
+    <string name="settings_voice_style">Lesestemme</string>
+    <string name="settings_about">Om</string>
+    <string name="settings_check_update">Se etter oppdateringer</string>
+    <string name="settings_terms">Tjenestevilkår</string>
+    <string name="settings_help_feedback">Hjelp og tilbakemelding</string>
+    <string name="settings_logout">Logg ut</string>
+    <string name="settings_system">System</string>
+    <string name="settings_dark">Mørk</string>
+    <string name="settings_default">Standard</string>
+    <string name="settings_standard">Normal</string>
+    <string name="settings_small">Liten</string>
+    <string name="settings_large">Stor</string>
+    <string name="settings_choose_language">Velg språk</string>
+    <string name="settings_search_language">Søk språk</string>
+    <string name="settings_common_languages">Vanlige språk</string>
+    <string name="settings_all_languages">Alle språk</string>
+</resources>

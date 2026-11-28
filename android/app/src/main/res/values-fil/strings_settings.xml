@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Mga Setting</string>
+    <string name="settings_account">Account</string>
+    <string name="settings_account_manage">Account</string>
+    <string name="settings_data_manage">Data</string>
+    <string name="settings_app">App</string>
+    <string name="settings_language">Wika</string>
+    <string name="settings_appearance">Itsura</string>
+    <string name="settings_font_size">Laki ng font</string>
+    <string name="settings_personalization">Personalization</string>
+    <string name="settings_knowledge">Knowledge base</string>
+    <string name="settings_voice">Boses</string>
+    <string name="settings_voice_style">Boses sa pagbasa</string>
+    <string name="settings_about">Tungkol</string>
+    <string name="settings_check_update">Suriin ang update</string>
+    <string name="settings_terms">Mga tuntunin ng serbisyo</string>
+    <string name="settings_help_feedback">Tulong at feedback</string>
+    <string name="settings_logout">Mag-log out</string>
+    <string name="settings_system">System</string>
+    <string name="settings_dark">Madilim</string>
+    <string name="settings_default">Default</string>
+    <string name="settings_standard">Standard</string>
+    <string name="settings_small">Maliit</string>
+    <string name="settings_large">Malaki</string>
+    <string name="settings_choose_language">Pumili ng wika</string>
+    <string name="settings_search_language">Maghanap ng wika</string>
+    <string name="settings_common_languages">Karaniwang wika</string>
+    <string name="settings_all_languages">Lahat ng wika</string>
+</resources>

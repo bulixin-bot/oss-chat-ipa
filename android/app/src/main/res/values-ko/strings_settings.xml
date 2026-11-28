@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">설정</string>
+    <string name="settings_account">계정</string>
+    <string name="settings_account_manage">계정 관리</string>
+    <string name="settings_data_manage">데이터 관리</string>
+    <string name="settings_app">앱</string>
+    <string name="settings_language">언어</string>
+    <string name="settings_appearance">화면</string>
+    <string name="settings_font_size">글꼴 크기</string>
+    <string name="settings_personalization">개인 설정</string>
+    <string name="settings_knowledge">지식 베이스</string>
+    <string name="settings_voice">음성</string>
+    <string name="settings_voice_style">읽기 음성</string>
+    <string name="settings_about">정보</string>
+    <string name="settings_check_update">업데이트 확인</string>
+    <string name="settings_terms">서비스 약관</string>
+    <string name="settings_help_feedback">도움말 및 피드백</string>
+    <string name="settings_logout">로그아웃</string>
+    <string name="settings_system">시스템</string>
+    <string name="settings_dark">다크</string>
+    <string name="settings_default">기본</string>
+    <string name="settings_standard">표준</string>
+    <string name="settings_small">작게</string>
+    <string name="settings_large">크게</string>
+    <string name="settings_choose_language">언어 선택</string>
+    <string name="settings_search_language">언어 검색</string>
+    <string name="settings_common_languages">자주 사용하는 언어</string>
+    <string name="settings_all_languages">모든 언어</string>
+</resources>

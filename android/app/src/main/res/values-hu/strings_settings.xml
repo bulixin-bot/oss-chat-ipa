@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Beállítások</string>
+    <string name="settings_account">Fiók</string>
+    <string name="settings_account_manage">Fiók</string>
+    <string name="settings_data_manage">Adatok</string>
+    <string name="settings_app">Alkalmazás</string>
+    <string name="settings_language">Nyelv</string>
+    <string name="settings_appearance">Megjelenés</string>
+    <string name="settings_font_size">Betűméret</string>
+    <string name="settings_personalization">Személyre szabás</string>
+    <string name="settings_knowledge">Tudásbázis</string>
+    <string name="settings_voice">Hang</string>
+    <string name="settings_voice_style">Olvasóhang</string>
+    <string name="settings_about">Névjegy</string>
+    <string name="settings_check_update">Frissítések keresése</string>
+    <string name="settings_terms">Szolgáltatási feltételek</string>
+    <string name="settings_help_feedback">Súgó és visszajelzés</string>
+    <string name="settings_logout">Kijelentkezés</string>
+    <string name="settings_system">Rendszer</string>
+    <string name="settings_dark">Sötét</string>
+    <string name="settings_default">Alapértelmezett</string>
+    <string name="settings_standard">Normál</string>
+    <string name="settings_small">Kicsi</string>
+    <string name="settings_large">Nagy</string>
+    <string name="settings_choose_language">Nyelv választása</string>
+    <string name="settings_search_language">Nyelv keresése</string>
+    <string name="settings_common_languages">Gyakori nyelvek</string>
+    <string name="settings_all_languages">Összes nyelv</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Ρυθμίσεις</string>
+    <string name="settings_account">Λογαριασμός</string>
+    <string name="settings_account_manage">Λογαριασμός</string>
+    <string name="settings_data_manage">Δεδομένα</string>
+    <string name="settings_app">Εφαρμογή</string>
+    <string name="settings_language">Γλώσσα</string>
+    <string name="settings_appearance">Εμφάνιση</string>
+    <string name="settings_font_size">Μέγεθος γραμματοσειράς</string>
+    <string name="settings_personalization">Εξατομίκευση</string>
+    <string name="settings_knowledge">Βάση γνώσεων</string>
+    <string name="settings_voice">Φωνή</string>
+    <string name="settings_voice_style">Φωνή ανάγνωσης</string>
+    <string name="settings_about">Σχετικά</string>
+    <string name="settings_check_update">Έλεγχος ενημερώσεων</string>
+    <string name="settings_terms">Όροι υπηρεσίας</string>
+    <string name="settings_help_feedback">Βοήθεια και σχόλια</string>
+    <string name="settings_logout">Αποσύνδεση</string>
+    <string name="settings_system">Σύστημα</string>
+    <string name="settings_dark">Σκούρο</string>
+    <string name="settings_default">Προεπιλογή</string>
+    <string name="settings_standard">Κανονικό</string>
+    <string name="settings_small">Μικρό</string>
+    <string name="settings_large">Μεγάλο</string>
+    <string name="settings_choose_language">Επιλογή γλώσσας</string>
+    <string name="settings_search_language">Αναζήτηση γλώσσας</string>
+    <string name="settings_common_languages">Συνηθισμένες γλώσσες</string>
+    <string name="settings_all_languages">Όλες οι γλώσσες</string>
+</resources>

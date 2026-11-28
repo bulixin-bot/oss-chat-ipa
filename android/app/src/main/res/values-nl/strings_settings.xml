@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Instellingen</string>
+    <string name="settings_account">Account</string>
+    <string name="settings_account_manage">Account</string>
+    <string name="settings_data_manage">Gegevens</string>
+    <string name="settings_app">App</string>
+    <string name="settings_language">Taal</string>
+    <string name="settings_appearance">Weergave</string>
+    <string name="settings_font_size">Lettergrootte</string>
+    <string name="settings_personalization">Personalisatie</string>
+    <string name="settings_knowledge">Kennisbank</string>
+    <string name="settings_voice">Spraak</string>
+    <string name="settings_voice_style">Leesstem</string>
+    <string name="settings_about">Over</string>
+    <string name="settings_check_update">Controleren op updates</string>
+    <string name="settings_terms">Servicevoorwaarden</string>
+    <string name="settings_help_feedback">Help en feedback</string>
+    <string name="settings_logout">Uitloggen</string>
+    <string name="settings_system">Systeem</string>
+    <string name="settings_dark">Donker</string>
+    <string name="settings_default">Standaard</string>
+    <string name="settings_standard">Normaal</string>
+    <string name="settings_small">Klein</string>
+    <string name="settings_large">Groot</string>
+    <string name="settings_choose_language">Taal kiezen</string>
+    <string name="settings_search_language">Taal zoeken</string>
+    <string name="settings_common_languages">Veelgebruikte talen</string>
+    <string name="settings_all_languages">Alle talen</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_account">الحساب</string>
+    <string name="settings_account_manage">إدارة الحساب</string>
+    <string name="settings_data_manage">البيانات</string>
+    <string name="settings_app">التطبيق</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_appearance">المظهر</string>
+    <string name="settings_font_size">حجم الخط</string>
+    <string name="settings_personalization">التخصيص</string>
+    <string name="settings_knowledge">قاعدة المعرفة</string>
+    <string name="settings_voice">الصوت</string>
+    <string name="settings_voice_style">صوت القراءة</string>
+    <string name="settings_about">حول</string>
+    <string name="settings_check_update">التحقق من التحديثات</string>
+    <string name="settings_terms">شروط الخدمة</string>
+    <string name="settings_help_feedback">المساعدة والتعليقات</string>
+    <string name="settings_logout">تسجيل الخروج</string>
+    <string name="settings_system">النظام</string>
+    <string name="settings_dark">داكن</string>
+    <string name="settings_default">افتراضي</string>
+    <string name="settings_standard">قياسي</string>
+    <string name="settings_small">صغير</string>
+    <string name="settings_large">كبير</string>
+    <string name="settings_choose_language">اختر اللغة</string>
+    <string name="settings_search_language">ابحث عن لغة</string>
+    <string name="settings_common_languages">اللغات الشائعة</string>
+    <string name="settings_all_languages">كل اللغات</string>
+</resources>

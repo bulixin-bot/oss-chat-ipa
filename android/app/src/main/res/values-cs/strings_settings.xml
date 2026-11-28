@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Nastavení</string>
+    <string name="settings_account">Účet</string>
+    <string name="settings_account_manage">Účet</string>
+    <string name="settings_data_manage">Data</string>
+    <string name="settings_app">Aplikace</string>
+    <string name="settings_language">Jazyk</string>
+    <string name="settings_appearance">Vzhled</string>
+    <string name="settings_font_size">Velikost písma</string>
+    <string name="settings_personalization">Personalizace</string>
+    <string name="settings_knowledge">Znalostní základna</string>
+    <string name="settings_voice">Hlas</string>
+    <string name="settings_voice_style">Hlas pro čtení</string>
+    <string name="settings_about">O aplikaci</string>
+    <string name="settings_check_update">Zkontrolovat aktualizace</string>
+    <string name="settings_terms">Podmínky služby</string>
+    <string name="settings_help_feedback">Nápověda a zpětná vazba</string>
+    <string name="settings_logout">Odhlásit se</string>
+    <string name="settings_system">Systém</string>
+    <string name="settings_dark">Tmavý</string>
+    <string name="settings_default">Výchozí</string>
+    <string name="settings_standard">Standardní</string>
+    <string name="settings_small">Malý</string>
+    <string name="settings_large">Velký</string>
+    <string name="settings_choose_language">Vybrat jazyk</string>
+    <string name="settings_search_language">Hledat jazyk</string>
+    <string name="settings_common_languages">Běžné jazyky</string>
+    <string name="settings_all_languages">Všechny jazyky</string>
+</resources>

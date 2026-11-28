@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Mipangilio</string>
+    <string name="settings_account">Akaunti</string>
+    <string name="settings_account_manage">Akaunti</string>
+    <string name="settings_data_manage">Data</string>
+    <string name="settings_app">Programu</string>
+    <string name="settings_language">Lugha</string>
+    <string name="settings_appearance">Muonekano</string>
+    <string name="settings_font_size">Ukubwa wa herufi</string>
+    <string name="settings_personalization">Ubinafsishaji</string>
+    <string name="settings_knowledge">Hifadhidata ya maarifa</string>
+    <string name="settings_voice">Sauti</string>
+    <string name="settings_voice_style">Sauti ya kusoma</string>
+    <string name="settings_about">Kuhusu</string>
+    <string name="settings_check_update">Angalia masasisho</string>
+    <string name="settings_terms">Masharti ya huduma</string>
+    <string name="settings_help_feedback">Usaidizi na maoni</string>
+    <string name="settings_logout">Toka</string>
+    <string name="settings_system">Mfumo</string>
+    <string name="settings_dark">Giza</string>
+    <string name="settings_default">Chaguo-msingi</string>
+    <string name="settings_standard">Kawaida</string>
+    <string name="settings_small">Ndogo</string>
+    <string name="settings_large">Kubwa</string>
+    <string name="settings_choose_language">Chagua lugha</string>
+    <string name="settings_search_language">Tafuta lugha</string>
+    <string name="settings_common_languages">Lugha za kawaida</string>
+    <string name="settings_all_languages">Lugha zote</string>
+</resources>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="58dp"
+    android:background="@drawable/bg_settings_row"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingEnd="12dp">
+
+    <ImageView
+        android:id="@+id/ivRowIcon"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:alpha="0.86"
+        android:contentDescription="@null"
+        android:tint="#E8E8EA" />
+
+    <TextView
+        android:id="@+id/tvRowIconText"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:gravity="center"
+        android:textColor="#E8E8EA"
+        android:textSize="17sp"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/tvRowTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_weight="1"
+        android:textColor="@color/ds_text"
+        android:textSize="16sp" />
+
+    <TextView
+        android:id="@+id/tvRowValue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxWidth="160dp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textColor="@color/ds_gray"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/tvRowChevron"
+        android:layout_width="22dp"
+        android:layout_height="wrap_content"
+        android:gravity="end"
+        android:text="›"
+        android:textColor="#8A8F98"
+        android:textSize="22sp" />
+</LinearLayout>

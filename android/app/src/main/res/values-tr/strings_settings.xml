@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_account">Hesap</string>
+    <string name="settings_account_manage">Hesap</string>
+    <string name="settings_data_manage">Veriler</string>
+    <string name="settings_app">Uygulama</string>
+    <string name="settings_language">Dil</string>
+    <string name="settings_appearance">Görünüm</string>
+    <string name="settings_font_size">Yazı tipi boyutu</string>
+    <string name="settings_personalization">Kişiselleştirme</string>
+    <string name="settings_knowledge">Bilgi tabanı</string>
+    <string name="settings_voice">Ses</string>
+    <string name="settings_voice_style">Okuma sesi</string>
+    <string name="settings_about">Hakkında</string>
+    <string name="settings_check_update">Güncellemeleri denetle</string>
+    <string name="settings_terms">Hizmet şartları</string>
+    <string name="settings_help_feedback">Yardım ve geri bildirim</string>
+    <string name="settings_logout">Çıkış yap</string>
+    <string name="settings_system">Sistem</string>
+    <string name="settings_dark">Koyu</string>
+    <string name="settings_default">Varsayılan</string>
+    <string name="settings_standard">Standart</string>
+    <string name="settings_small">Küçük</string>
+    <string name="settings_large">Büyük</string>
+    <string name="settings_choose_language">Dil seç</string>
+    <string name="settings_search_language">Dil ara</string>
+    <string name="settings_common_languages">Yaygın diller</string>
+    <string name="settings_all_languages">Tüm diller</string>
+</resources>

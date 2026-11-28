@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">设置</string>
+    <string name="settings_account">账户</string>
+    <string name="settings_account_manage">账号管理</string>
+    <string name="settings_data_manage">数据管理</string>
+    <string name="settings_app">应用</string>
+    <string name="settings_language">语言</string>
+    <string name="settings_appearance">外观</string>
+    <string name="settings_font_size">字体大小</string>
+    <string name="settings_personalization">个性化</string>
+    <string name="settings_knowledge">知识库</string>
+    <string name="settings_voice">语音</string>
+    <string name="settings_voice_style">朗读音色</string>
+    <string name="settings_about">关于</string>
+    <string name="settings_check_update">检查更新</string>
+    <string name="settings_terms">服务协议</string>
+    <string name="settings_help_feedback">帮助与反馈</string>
+    <string name="settings_logout">退出登录</string>
+
+    <string name="settings_system">系统</string>
+    <string name="settings_dark">深色</string>
+    <string name="settings_default">默认</string>
+    <string name="settings_standard">标准</string>
+    <string name="settings_small">小</string>
+    <string name="settings_large">大</string>
+    <string name="settings_choose_language">选择语言</string>
+    <string name="settings_search_language">搜索语言</string>
+    <string name="settings_common_languages">常用语言</string>
+    <string name="settings_all_languages">所有语言</string>
+
+    <string name="settings_account_title">账号管理</string>
+    <string name="settings_account_body">账号由服务器管理。当前登录邮箱：</string>
+    <string name="settings_data_title">数据管理</string>
+    <string name="settings_data_clear">清空本机聊天记录</string>
+    <string name="settings_data_clear_confirm">确认删除本机全部对话？此操作不可恢复。</string>
+    <string name="settings_appearance_unavailable">当前版本固定使用深色外观。</string>
+    <string name="settings_font_title">字体大小</string>
+    <string name="settings_voice_title">朗读音色</string>
+    <string name="settings_voice_system">系统默认</string>
+    <string name="settings_kb_title">知识库设置</string>
+    <string name="settings_kb_id">知识库 ID</string>
+    <string name="settings_kb_name">显示名称</string>
+    <string name="settings_kb_tip">在服务器的“知识库”页面打开文档，地址栏最后一段就是 ID。开启深度思考时会自动检索。</string>
+    <string name="settings_help_title">帮助与反馈</string>
+    <string name="settings_help_open">查看使用帮助</string>
+    <string name="settings_feedback_open">反馈与举报</string>
+    <string name="settings_logout_confirm">退出登录并清除本机聊天记录？</string>
+    <string name="settings_cancel">取消</string>
+    <string name="settings_confirm">确定</string>
+    <string name="settings_current">当前</string>
+    <string name="settings_personalization_unavailable">个性化设置将在后续版本提供。</string>
+    <string name="settings_about_body">OSS Chat 是 Android AI 聊天客户端，回复内容由你选择的模型生成。</string>
+    <string name="dialog_close">关闭</string>
+</resources>

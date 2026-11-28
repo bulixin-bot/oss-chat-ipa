@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">அமைப்புகள்</string>
+    <string name="settings_account">கணக்கு</string>
+    <string name="settings_account_manage">கணக்கு</string>
+    <string name="settings_data_manage">தரவு</string>
+    <string name="settings_app">செயலி</string>
+    <string name="settings_language">மொழி</string>
+    <string name="settings_appearance">தோற்றம்</string>
+    <string name="settings_font_size">எழுத்து அளவு</string>
+    <string name="settings_personalization">தனிப்பயனாக்கம்</string>
+    <string name="settings_knowledge">அறிவுத் தளம்</string>
+    <string name="settings_voice">குரல்</string>
+    <string name="settings_voice_style">படிக்கும் குரல்</string>
+    <string name="settings_about">பற்றி</string>
+    <string name="settings_check_update">புதுப்பிப்புகளைச் சரிபார்</string>
+    <string name="settings_terms">சேவை விதிமுறைகள்</string>
+    <string name="settings_help_feedback">உதவி &amp; கருத்து</string>
+    <string name="settings_logout">வெளியேறு</string>
+    <string name="settings_system">கணினி</string>
+    <string name="settings_dark">இருண்ட</string>
+    <string name="settings_default">இயல்புநிலை</string>
+    <string name="settings_standard">தரநிலை</string>
+    <string name="settings_small">சிறிய</string>
+    <string name="settings_large">பெரிய</string>
+    <string name="settings_choose_language">மொழியைத் தேர்ந்தெடு</string>
+    <string name="settings_search_language">மொழியைத் தேடு</string>
+    <string name="settings_common_languages">பொதுவான மொழிகள்</string>
+    <string name="settings_all_languages">அனைத்து மொழிகள்</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">設定</string>
+    <string name="settings_account">アカウント</string>
+    <string name="settings_account_manage">アカウント管理</string>
+    <string name="settings_data_manage">データ管理</string>
+    <string name="settings_app">アプリ</string>
+    <string name="settings_language">言語</string>
+    <string name="settings_appearance">外観</string>
+    <string name="settings_font_size">フォントサイズ</string>
+    <string name="settings_personalization">パーソナライズ</string>
+    <string name="settings_knowledge">ナレッジベース</string>
+    <string name="settings_voice">音声</string>
+    <string name="settings_voice_style">読み上げ音声</string>
+    <string name="settings_about">情報</string>
+    <string name="settings_check_update">アップデートを確認</string>
+    <string name="settings_terms">利用規約</string>
+    <string name="settings_help_feedback">ヘルプとフィードバック</string>
+    <string name="settings_logout">ログアウト</string>
+    <string name="settings_system">システム</string>
+    <string name="settings_dark">ダーク</string>
+    <string name="settings_default">デフォルト</string>
+    <string name="settings_standard">標準</string>
+    <string name="settings_small">小</string>
+    <string name="settings_large">大</string>
+    <string name="settings_choose_language">言語を選択</string>
+    <string name="settings_search_language">言語を検索</string>
+    <string name="settings_common_languages">よく使う言語</string>
+    <string name="settings_all_languages">すべての言語</string>
+</resources>

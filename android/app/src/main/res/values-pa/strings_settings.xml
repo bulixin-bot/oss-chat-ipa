@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">ਸੈਟਿੰਗਾਂ</string>
+    <string name="settings_account">ਖਾਤਾ</string>
+    <string name="settings_account_manage">ਖਾਤਾ</string>
+    <string name="settings_data_manage">ਡੇਟਾ</string>
+    <string name="settings_app">ਐਪ</string>
+    <string name="settings_language">ਭਾਸ਼ਾ</string>
+    <string name="settings_appearance">ਦਿੱਖ</string>
+    <string name="settings_font_size">ਫ਼ੌਂਟ ਆਕਾਰ</string>
+    <string name="settings_personalization">ਵਿਅਕਤੀਗਤਕਰਨ</string>
+    <string name="settings_knowledge">ਗਿਆਨ ਅਧਾਰ</string>
+    <string name="settings_voice">ਆਵਾਜ਼</string>
+    <string name="settings_voice_style">ਪੜ੍ਹਨ ਦੀ ਆਵਾਜ਼</string>
+    <string name="settings_about">ਬਾਰੇ</string>
+    <string name="settings_check_update">ਅੱਪਡੇਟ ਜਾਂਚੋ</string>
+    <string name="settings_terms">ਸੇਵਾ ਦੀਆਂ ਸ਼ਰਤਾਂ</string>
+    <string name="settings_help_feedback">ਮਦਦ ਅਤੇ ਫੀਡਬੈਕ</string>
+    <string name="settings_logout">ਲੌਗ ਆਊਟ</string>
+    <string name="settings_system">ਸਿਸਟਮ</string>
+    <string name="settings_dark">ਗੂੜ੍ਹਾ</string>
+    <string name="settings_default">ਡਿਫ਼ਾਲਟ</string>
+    <string name="settings_standard">ਮਿਆਰੀ</string>
+    <string name="settings_small">ਛੋਟਾ</string>
+    <string name="settings_large">ਵੱਡਾ</string>
+    <string name="settings_choose_language">ਭਾਸ਼ਾ ਚੁਣੋ</string>
+    <string name="settings_search_language">ਭਾਸ਼ਾ ਖੋਜੋ</string>
+    <string name="settings_common_languages">ਆਮ ਭਾਸ਼ਾਵਾਂ</string>
+    <string name="settings_all_languages">ਸਾਰੀਆਂ ਭਾਸ਼ਾਵਾਂ</string>
+</resources>

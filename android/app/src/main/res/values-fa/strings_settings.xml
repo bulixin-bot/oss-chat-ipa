@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_account">حساب</string>
+    <string name="settings_account_manage">حساب</string>
+    <string name="settings_data_manage">داده‌ها</string>
+    <string name="settings_app">برنامه</string>
+    <string name="settings_language">زبان</string>
+    <string name="settings_appearance">ظاهر</string>
+    <string name="settings_font_size">اندازه قلم</string>
+    <string name="settings_personalization">شخصی‌سازی</string>
+    <string name="settings_knowledge">پایگاه دانش</string>
+    <string name="settings_voice">صدا</string>
+    <string name="settings_voice_style">صدای خواندن</string>
+    <string name="settings_about">درباره</string>
+    <string name="settings_check_update">بررسی به‌روزرسانی</string>
+    <string name="settings_terms">شرایط خدمات</string>
+    <string name="settings_help_feedback">راهنما و بازخورد</string>
+    <string name="settings_logout">خروج</string>
+    <string name="settings_system">سیستم</string>
+    <string name="settings_dark">تیره</string>
+    <string name="settings_default">پیش‌فرض</string>
+    <string name="settings_standard">استاندارد</string>
+    <string name="settings_small">کوچک</string>
+    <string name="settings_large">بزرگ</string>
+    <string name="settings_choose_language">انتخاب زبان</string>
+    <string name="settings_search_language">جستجوی زبان</string>
+    <string name="settings_common_languages">زبان‌های رایج</string>
+    <string name="settings_all_languages">همه زبان‌ها</string>
+</resources>

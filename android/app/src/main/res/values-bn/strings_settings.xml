@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">সেটিংস</string>
+    <string name="settings_account">অ্যাকাউন্ট</string>
+    <string name="settings_account_manage">অ্যাকাউন্ট</string>
+    <string name="settings_data_manage">ডেটা</string>
+    <string name="settings_app">অ্যাপ</string>
+    <string name="settings_language">ভাষা</string>
+    <string name="settings_appearance">চেহারা</string>
+    <string name="settings_font_size">ফন্ট আকার</string>
+    <string name="settings_personalization">ব্যক্তিগতকরণ</string>
+    <string name="settings_knowledge">জ্ঞানভান্ডার</string>
+    <string name="settings_voice">ভয়েস</string>
+    <string name="settings_voice_style">পড়ার ভয়েস</string>
+    <string name="settings_about">সম্পর্কে</string>
+    <string name="settings_check_update">আপডেট দেখুন</string>
+    <string name="settings_terms">পরিষেবার শর্তাবলি</string>
+    <string name="settings_help_feedback">সহায়তা ও মতামত</string>
+    <string name="settings_logout">লগ আউট</string>
+    <string name="settings_system">সিস্টেম</string>
+    <string name="settings_dark">গাঢ়</string>
+    <string name="settings_default">ডিফল্ট</string>
+    <string name="settings_standard">স্ট্যান্ডার্ড</string>
+    <string name="settings_small">ছোট</string>
+    <string name="settings_large">বড়</string>
+    <string name="settings_choose_language">ভাষা বেছে নিন</string>
+    <string name="settings_search_language">ভাষা খুঁজুন</string>
+    <string name="settings_common_languages">সাধারণ ভাষা</string>
+    <string name="settings_all_languages">সব ভাষা</string>
+</resources>

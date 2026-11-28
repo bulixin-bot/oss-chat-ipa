@@ -1,0 +1,2 @@
+rootProject.name = "OSSChat"
+include ':app'

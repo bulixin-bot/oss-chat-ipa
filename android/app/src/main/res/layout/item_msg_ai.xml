@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="top"
+    android:paddingTop="9dp"
+    android:paddingBottom="9dp">
+
+    <ImageView
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:layout_marginTop="2dp"
+        android:src="@drawable/ic_app"
+        android:contentDescription="@string/app_name" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginLeft="9dp"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/reasonBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/bg_reason"
+            android:paddingLeft="13dp"
+            android:paddingRight="13dp"
+            android:paddingTop="1dp"
+            android:paddingBottom="1dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvReasoningHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:background="?attr/selectableItemBackground"
+                android:text="@string/ui_reasoning_process"
+                android:textColor="@color/ds_reason_text"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:contentDescription="@string/ui_reasoning_process" />
+
+            <TextView
+                android:id="@+id/tvReasoning"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingBottom="9dp"
+                android:textColor="@color/ds_reason_text"
+                android:textSize="12sp"
+                android:lineSpacingExtra="2dp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/typingRow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:visibility="gone">
+
+            <com.mzy.osschat.TypingDotsView
+                android:id="@+id/typingDots"
+                android:layout_width="34dp"
+                android:layout_height="20dp" />
+
+            <TextView
+                android:id="@+id/tvTyping"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="3dp"
+                android:text="@string/ui_thinking_empty"
+                android:textColor="@color/ds_gray"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvAi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:background="@null"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp"
+            android:textColor="@color/ds_text"
+            android:textSize="15sp"
+            android:lineSpacingExtra="4dp" />
+
+        <ImageView
+            android:id="@+id/ivAiImage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:adjustViewBounds="true"
+            android:maxHeight="360dp"
+            android:minHeight="120dp"
+            android:scaleType="fitCenter"
+            android:background="@drawable/bg_image"
+            android:clipToOutline="true"
+            android:contentDescription="@string/ui_ai_disclaimer"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvAiLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="7dp"
+            android:text="@string/ui_ai_footer"
+            android:textColor="#6E747D"
+            android:textSize="10sp" />
+    </LinearLayout>
+</LinearLayout>

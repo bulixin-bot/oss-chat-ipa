@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">הגדרות</string>
+    <string name="settings_account">חשבון</string>
+    <string name="settings_account_manage">חשבון</string>
+    <string name="settings_data_manage">נתונים</string>
+    <string name="settings_app">אפליקציה</string>
+    <string name="settings_language">שפה</string>
+    <string name="settings_appearance">מראה</string>
+    <string name="settings_font_size">גודל גופן</string>
+    <string name="settings_personalization">התאמה אישית</string>
+    <string name="settings_knowledge">מאגר ידע</string>
+    <string name="settings_voice">קול</string>
+    <string name="settings_voice_style">קול קריאה</string>
+    <string name="settings_about">אודות</string>
+    <string name="settings_check_update">בדיקת עדכונים</string>
+    <string name="settings_terms">תנאי שירות</string>
+    <string name="settings_help_feedback">עזרה ומשוב</string>
+    <string name="settings_logout">התנתקות</string>
+    <string name="settings_system">מערכת</string>
+    <string name="settings_dark">כהה</string>
+    <string name="settings_default">ברירת מחדל</string>
+    <string name="settings_standard">רגיל</string>
+    <string name="settings_small">קטן</string>
+    <string name="settings_large">גדול</string>
+    <string name="settings_choose_language">בחירת שפה</string>
+    <string name="settings_search_language">חיפוש שפה</string>
+    <string name="settings_common_languages">שפות נפוצות</string>
+    <string name="settings_all_languages">כל השפות</string>
+</resources>

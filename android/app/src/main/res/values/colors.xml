@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ds_blue">#4D6BFE</color>
+    <color name="ds_blue_dark">#3B55D9</color>
+    <color name="ds_bg">#0F0F10</color>
+    <color name="ds_surface">#151517</color>
+    <color name="ds_card">#2A2A2C</color>
+    <color name="ds_text">#E8E8EA</color>
+    <color name="ds_gray">#8A8F98</color>
+    <color name="ds_line">#303034</color>
+    <color name="ds_white">#FFFFFF</color>
+    <color name="ds_user_bubble">#2B2B2F</color>
+    <color name="ds_ai_bubble">#1C1C1E</color>
+    <color name="ds_chip">#232326</color>
+    <color name="ds_reason_bg">#202024</color>
+    <color name="ds_reason_text">#9AA4B2</color>
+    <color name="ds_green">#00C853</color>
+    <color name="ds_green_dark">#00A844</color>
+</resources>

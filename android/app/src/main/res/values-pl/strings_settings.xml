@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Ustawienia</string>
+    <string name="settings_account">Konto</string>
+    <string name="settings_account_manage">Konto</string>
+    <string name="settings_data_manage">Dane</string>
+    <string name="settings_app">Aplikacja</string>
+    <string name="settings_language">Język</string>
+    <string name="settings_appearance">Wygląd</string>
+    <string name="settings_font_size">Rozmiar czcionki</string>
+    <string name="settings_personalization">Personalizacja</string>
+    <string name="settings_knowledge">Baza wiedzy</string>
+    <string name="settings_voice">Głos</string>
+    <string name="settings_voice_style">Głos czytania</string>
+    <string name="settings_about">Informacje</string>
+    <string name="settings_check_update">Sprawdź aktualizacje</string>
+    <string name="settings_terms">Warunki usługi</string>
+    <string name="settings_help_feedback">Pomoc i opinie</string>
+    <string name="settings_logout">Wyloguj</string>
+    <string name="settings_system">System</string>
+    <string name="settings_dark">Ciemny</string>
+    <string name="settings_default">Domyślny</string>
+    <string name="settings_standard">Standardowy</string>
+    <string name="settings_small">Mały</string>
+    <string name="settings_large">Duży</string>
+    <string name="settings_choose_language">Wybierz język</string>
+    <string name="settings_search_language">Szukaj języka</string>
+    <string name="settings_common_languages">Popularne języki</string>
+    <string name="settings_all_languages">Wszystkie języki</string>
+</resources>

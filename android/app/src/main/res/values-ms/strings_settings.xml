@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Tetapan</string>
+    <string name="settings_account">Akaun</string>
+    <string name="settings_account_manage">Akaun</string>
+    <string name="settings_data_manage">Data</string>
+    <string name="settings_app">Aplikasi</string>
+    <string name="settings_language">Bahasa</string>
+    <string name="settings_appearance">Penampilan</string>
+    <string name="settings_font_size">Saiz fon</string>
+    <string name="settings_personalization">Penyesuaian</string>
+    <string name="settings_knowledge">Pangkalan pengetahuan</string>
+    <string name="settings_voice">Suara</string>
+    <string name="settings_voice_style">Suara bacaan</string>
+    <string name="settings_about">Perihal</string>
+    <string name="settings_check_update">Semak kemas kini</string>
+    <string name="settings_terms">Terma perkhidmatan</string>
+    <string name="settings_help_feedback">Bantuan &amp; maklum balas</string>
+    <string name="settings_logout">Log keluar</string>
+    <string name="settings_system">Sistem</string>
+    <string name="settings_dark">Gelap</string>
+    <string name="settings_default">Lalai</string>
+    <string name="settings_standard">Standard</string>
+    <string name="settings_small">Kecil</string>
+    <string name="settings_large">Besar</string>
+    <string name="settings_choose_language">Pilih bahasa</string>
+    <string name="settings_search_language">Cari bahasa</string>
+    <string name="settings_common_languages">Bahasa biasa</string>
+    <string name="settings_all_languages">Semua bahasa</string>
+</resources>

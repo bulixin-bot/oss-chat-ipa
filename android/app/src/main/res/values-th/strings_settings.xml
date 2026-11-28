@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">การตั้งค่า</string>
+    <string name="settings_account">บัญชี</string>
+    <string name="settings_account_manage">บัญชี</string>
+    <string name="settings_data_manage">ข้อมูล</string>
+    <string name="settings_app">แอป</string>
+    <string name="settings_language">ภาษา</string>
+    <string name="settings_appearance">รูปลักษณ์</string>
+    <string name="settings_font_size">ขนาดตัวอักษร</string>
+    <string name="settings_personalization">การปรับแต่ง</string>
+    <string name="settings_knowledge">ฐานความรู้</string>
+    <string name="settings_voice">เสียง</string>
+    <string name="settings_voice_style">เสียงอ่าน</string>
+    <string name="settings_about">เกี่ยวกับ</string>
+    <string name="settings_check_update">ตรวจสอบอัปเดต</string>
+    <string name="settings_terms">ข้อกำหนดการให้บริการ</string>
+    <string name="settings_help_feedback">ความช่วยเหลือและข้อเสนอแนะ</string>
+    <string name="settings_logout">ออกจากระบบ</string>
+    <string name="settings_system">ระบบ</string>
+    <string name="settings_dark">มืด</string>
+    <string name="settings_default">ค่าเริ่มต้น</string>
+    <string name="settings_standard">มาตรฐาน</string>
+    <string name="settings_small">เล็ก</string>
+    <string name="settings_large">ใหญ่</string>
+    <string name="settings_choose_language">เลือกภาษา</string>
+    <string name="settings_search_language">ค้นหาภาษา</string>
+    <string name="settings_common_languages">ภาษาที่ใช้บ่อย</string>
+    <string name="settings_all_languages">ทุกภาษา</string>
+</resources>

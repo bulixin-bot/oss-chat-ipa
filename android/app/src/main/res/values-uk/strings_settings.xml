@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Налаштування</string>
+    <string name="settings_account">Обліковий запис</string>
+    <string name="settings_account_manage">Обліковий запис</string>
+    <string name="settings_data_manage">Дані</string>
+    <string name="settings_app">Застосунок</string>
+    <string name="settings_language">Мова</string>
+    <string name="settings_appearance">Вигляд</string>
+    <string name="settings_font_size">Розмір шрифту</string>
+    <string name="settings_personalization">Персоналізація</string>
+    <string name="settings_knowledge">База знань</string>
+    <string name="settings_voice">Голос</string>
+    <string name="settings_voice_style">Голос читання</string>
+    <string name="settings_about">Про застосунок</string>
+    <string name="settings_check_update">Перевірити оновлення</string>
+    <string name="settings_terms">Умови обслуговування</string>
+    <string name="settings_help_feedback">Допомога й відгуки</string>
+    <string name="settings_logout">Вийти</string>
+    <string name="settings_system">Система</string>
+    <string name="settings_dark">Темна</string>
+    <string name="settings_default">За замовчуванням</string>
+    <string name="settings_standard">Стандартний</string>
+    <string name="settings_small">Малий</string>
+    <string name="settings_large">Великий</string>
+    <string name="settings_choose_language">Вибрати мову</string>
+    <string name="settings_search_language">Пошук мови</string>
+    <string name="settings_common_languages">Поширені мови</string>
+    <string name="settings_all_languages">Усі мови</string>
+</resources>

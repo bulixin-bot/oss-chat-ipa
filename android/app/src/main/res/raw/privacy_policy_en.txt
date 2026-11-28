@@ -1,0 +1,74 @@
+OSS Chat Privacy Policy
+
+Last updated: November 26, 2026
+
+This policy explains how OSS Chat ("the App") handles your information. The App is an AI chat client. The server address is preconfigured in the App, and the login page does not offer an option to change it.
+
+1. Information We Process
+
+1. Account information: the email address and username you enter when signing in, plus the login token returned by the server. Your password is used only for the current sign-in request and is not stored locally long-term.
+2. Chat content: the text you enter, the selected model, knowledge base, deep thinking/web search switches, and the model's response. To generate a reply, this content is sent to the App's preconfigured server gateway. If you use an external model endpoint, the relevant request is sent to that provider.
+3. Web search: when smart search is enabled, the query is sent to the server gateway, which sends it to a search engine; the search results are provided to the model as context.
+4. Local data: model preferences, external endpoint settings, knowledge base IDs, and the login token are stored in SharedPreferences on your device; chat history is stored in a local SQLite database. Local chat history is not automatically synced to other devices.
+5. DeepSeek import: the export file you select is read and parsed only on your device, and imported conversations are stored in the local database. The App does not upload the entire export file to the server.
+6. Voice playback: the system TTS engine reads replies aloud. The App does not record audio or request microphone permission; the text to be read is passed to the system speech engine.
+7. Network and logs: the server may record request time, IP address, basic device/network information, and error logs for security protection, troubleshooting, and quota management.
+
+2. How We Use Information
+
+1. To provide sign-in, model list retrieval, chat generation, knowledge base retrieval, and web search.
+2. To remember your local preferences and reduce repeated setup.
+3. To perform content safety review, abnormal request blocking, troubleshooting, and service stability maintenance.
+4. The App does not include advertising SDKs or analytics SDKs, and does not actively sell your chat content to third parties.
+
+3. How Information Is Shared and Transmitted
+
+1. To complete a request you initiate, the account token, chat content, and model parameters are sent to the App's preconfigured server gateway or the external model endpoint you select.
+2. External model endpoints, search engines, the system TTS engine, and other third-party services have their own terms and privacy policies. Their data processing is the responsibility of the respective provider.
+3. Except to complete a request, protect security, or comply with legal requirements, the App does not actively share your information with unrelated third parties.
+4. Prefer HTTPS. If a server or external endpoint uses plain HTTP, the transmitted content may be intercepted by others on the same network.
+
+4. User Actions and Content Responsibility
+
+1. You are responsible for content you enter, import, upload, publish, copy, or distribute through the App, as well as any external model endpoints, API keys, accounts, and server settings you add.
+2. The App only provides client-side tools and does not participate in the specific interactions between you and third-party models, servers, or search engines. You bear the consequences of those actions, and the App is not responsible except as required by law. The App does not endorse or control your input, imported content, model output, or content you publish.
+3. You must not use the App to create, upload, or distribute illegal, infringing, pornographic, violent, terrorist, fraudulent, gambling, drug-related, minor-endangering, or otherwise objectionable content, or to infringe others' privacy, reputation, intellectual property, or other lawful rights.
+4. You are responsible for consequences arising from your violation of laws, this policy, the User Agreement, or third-party terms. The App may block relevant content, stop providing service, or report the matter as required by law.
+
+5. Content Safety Review
+
+1. For content that clearly involves political sensitivity, pornography, violence or terrorism, illegal activity, self-harm, harm to minors, or other violations, the client blocks it before sending and replies:
+"Sorry, I cannot respond to your comment at this time."
+2. Blocked content is not sent to the model and is not used to generate a response. The App keeps the necessary local prompt record to show the blocking result.
+3. Content safety review cannot guarantee coverage of every violation. If you find violating content, contact us through the feedback entry under "More" or the server administrator.
+
+6. How Information Is Stored and Deleted
+
+1. The local login token, email address, model preferences, and external endpoint settings are stored in SharedPreferences until you sign out, clear app data, or uninstall the App.
+2. Chat history is stored in local SQLite. You can view it in the history drawer and long-press a conversation to delete it; you can clear the current conversation under "More"; you can clear app data in system settings or uninstall the App to delete all local data.
+3. Signing out clears the local login token, account information, and local chat history. Server-side accounts and related logs are retained and processed by the server administrator under their rules.
+4. To access, correct, or delete account data stored on the server, contact the server administrator. The App does not directly control server-side data.
+
+7. Permissions
+
+1. Network permission: to access the preconfigured gateway and external model endpoints.
+2. Network status permission: to determine whether the network is available and show a prompt.
+3. The App does not request contacts, SMS, location, camera, or microphone permissions. If a future feature needs a new permission, we will explain it before use and obtain your consent.
+
+8. Protection of Minors
+
+1. The App is intended for users with full civil capacity. Minors should use it under the guidance of a guardian and should avoid entering sensitive personal information or accessing inappropriate content.
+2. Guardians should set reasonable device and usage limits. If a minor uses the App improperly, stop the use and contact us.
+
+9. Your Rights
+
+1. You can sign out under "More" and clear local data.
+2. You can clear app data in system settings or uninstall the App to delete all local data.
+3. You can contact the server administrator to exercise your rights to access, correct, or delete server-side account information.
+4. You can raise privacy questions, complaints, and suggestions through the in-app feedback entry or the server administrator.
+
+10. Policy Updates and Contact
+
+1. The App may update this policy based on features, laws, or review requirements, and display the new text in the App or on the website. Continued use means acceptance of the update.
+2. The public version of this policy is available at https://siliconnel.top/oss-chat/privacy.html.
+3. If you have questions about this policy, contact us through "More → Feedback" in the App or the server administrator.

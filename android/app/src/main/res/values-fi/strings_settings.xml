@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Asetukset</string>
+    <string name="settings_account">Tili</string>
+    <string name="settings_account_manage">Tili</string>
+    <string name="settings_data_manage">Tiedot</string>
+    <string name="settings_app">Sovellus</string>
+    <string name="settings_language">Kieli</string>
+    <string name="settings_appearance">Ulkoasu</string>
+    <string name="settings_font_size">Fonttikoko</string>
+    <string name="settings_personalization">Personointi</string>
+    <string name="settings_knowledge">Tietopohja</string>
+    <string name="settings_voice">Ääni</string>
+    <string name="settings_voice_style">Lukuääni</string>
+    <string name="settings_about">Tietoja</string>
+    <string name="settings_check_update">Tarkista päivitykset</string>
+    <string name="settings_terms">Palveluehdot</string>
+    <string name="settings_help_feedback">Ohje ja palaute</string>
+    <string name="settings_logout">Kirjaudu ulos</string>
+    <string name="settings_system">Järjestelmä</string>
+    <string name="settings_dark">Tumma</string>
+    <string name="settings_default">Oletus</string>
+    <string name="settings_standard">Vakio</string>
+    <string name="settings_small">Pieni</string>
+    <string name="settings_large">Suuri</string>
+    <string name="settings_choose_language">Valitse kieli</string>
+    <string name="settings_search_language">Hae kieltä</string>
+    <string name="settings_common_languages">Yleiset kielet</string>
+    <string name="settings_all_languages">Kaikki kielet</string>
+</resources>

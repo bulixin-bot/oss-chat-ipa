@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Настройки</string>
+    <string name="settings_account">Аккаунт</string>
+    <string name="settings_account_manage">Аккаунт</string>
+    <string name="settings_data_manage">Данные</string>
+    <string name="settings_app">Приложение</string>
+    <string name="settings_language">Язык</string>
+    <string name="settings_appearance">Внешний вид</string>
+    <string name="settings_font_size">Размер шрифта</string>
+    <string name="settings_personalization">Персонализация</string>
+    <string name="settings_knowledge">База знаний</string>
+    <string name="settings_voice">Голос</string>
+    <string name="settings_voice_style">Голос чтения</string>
+    <string name="settings_about">О приложении</string>
+    <string name="settings_check_update">Проверить обновления</string>
+    <string name="settings_terms">Условия обслуживания</string>
+    <string name="settings_help_feedback">Помощь и отзывы</string>
+    <string name="settings_logout">Выйти</string>
+    <string name="settings_system">Система</string>
+    <string name="settings_dark">Тёмная</string>
+    <string name="settings_default">По умолчанию</string>
+    <string name="settings_standard">Стандартный</string>
+    <string name="settings_small">Мелкий</string>
+    <string name="settings_large">Крупный</string>
+    <string name="settings_choose_language">Выбрать язык</string>
+    <string name="settings_search_language">Поиск языка</string>
+    <string name="settings_common_languages">Популярные языки</string>
+    <string name="settings_all_languages">Все языки</string>
+</resources>

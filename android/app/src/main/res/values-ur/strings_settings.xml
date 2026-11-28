@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">ترتیبات</string>
+    <string name="settings_account">اکاؤنٹ</string>
+    <string name="settings_account_manage">اکاؤنٹ</string>
+    <string name="settings_data_manage">ڈیٹا</string>
+    <string name="settings_app">ایپ</string>
+    <string name="settings_language">زبان</string>
+    <string name="settings_appearance">ظاہری شکل</string>
+    <string name="settings_font_size">فونٹ سائز</string>
+    <string name="settings_personalization">ذاتی نوعیت</string>
+    <string name="settings_knowledge">نالج بیس</string>
+    <string name="settings_voice">آواز</string>
+    <string name="settings_voice_style">پڑھنے کی آواز</string>
+    <string name="settings_about">کے بارے میں</string>
+    <string name="settings_check_update">اپ ڈیٹ چیک کریں</string>
+    <string name="settings_terms">سروس کی شرائط</string>
+    <string name="settings_help_feedback">مدد اور رائے</string>
+    <string name="settings_logout">لاگ آؤٹ</string>
+    <string name="settings_system">سسٹم</string>
+    <string name="settings_dark">ڈارک</string>
+    <string name="settings_default">ڈیفالٹ</string>
+    <string name="settings_standard">معیاری</string>
+    <string name="settings_small">چھوٹا</string>
+    <string name="settings_large">بڑا</string>
+    <string name="settings_choose_language">زبان منتخب کریں</string>
+    <string name="settings_search_language">زبان تلاش کریں</string>
+    <string name="settings_common_languages">عام زبانیں</string>
+    <string name="settings_all_languages">تمام زبانیں</string>
+</resources>
