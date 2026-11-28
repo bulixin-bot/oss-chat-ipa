@@ -34,6 +34,7 @@ struct ChatView: View {
     @State private var showModelPicker = false
     @State private var alert: ChatAlert?
     @FocusState private var inputFocused: Bool
+    @State private var showVoiceCall = false
 
     init() {}
 
@@ -59,6 +60,11 @@ struct ChatView: View {
                         .zIndex(10)
                 }
             }
+        }
+        .fullScreenCover(isPresented: $showVoiceCall) {
+            VoiceCallView(conversationID: $conversationID, messages: $messages)
+                .environmentObject(app)
+                .environmentObject(history)
         }
         .sheet(isPresented: $showSettings) {
             SettingsView()
@@ -177,7 +183,8 @@ struct ChatView: View {
                 isStreaming: streaming,
                 onSend: { send(text: draft) },
                 onStop: stopStreaming,
-                onPickModel: { showModelPicker = true }
+                onPickModel: { showModelPicker = true },
+                onCall: { showVoiceCall = true }
             )
             .frame(maxWidth: 860)
             .frame(maxWidth: .infinity)

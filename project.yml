@@ -13,8 +13,8 @@ settings:
     CODE_SIGN_STYLE: Manual
     CODE_SIGNING_ALLOWED: "NO"
     CODE_SIGNING_REQUIRED: "NO"
-    MARKETING_VERSION: "1.2.4"
-    CURRENT_PROJECT_VERSION: "7"
+    MARKETING_VERSION: "1.2.5"
+    CURRENT_PROJECT_VERSION: "8"
     DEVELOPMENT_TEAM: ""
     ENABLE_USER_SCRIPT_SANDBOXING: "NO"
 targets:
@@ -37,6 +37,8 @@ targets:
       path: OSSChat/Info.plist
       properties:
         CFBundleDisplayName: OSS Chat
+        NSMicrophoneUsageDescription: "语音通话需要使用麦克风，将你说的话发送给 AI。"
+        NSSpeechRecognitionUsageDescription: "语音通话需要语音识别，把你的语音转成文字后发送给 AI。"
         CFBundleName: OSSChat
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"

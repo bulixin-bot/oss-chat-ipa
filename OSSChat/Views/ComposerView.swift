@@ -7,17 +7,20 @@ struct ComposerView: View {
     let onSend: () -> Void
     let onStop: () -> Void
     let onPickModel: () -> Void
+    let onCall: () -> Void
 
     init(text: Binding<String>,
          isStreaming: Bool,
          onSend: @escaping () -> Void,
          onStop: @escaping () -> Void,
-         onPickModel: @escaping () -> Void) {
+         onPickModel: @escaping () -> Void,
+         onCall: @escaping () -> Void = {}) {
         self._text = text
         self.isStreaming = isStreaming
         self.onSend = onSend
         self.onStop = onStop
         self.onPickModel = onPickModel
+        self.onCall = onCall
     }
 
     private var lang: InAppLanguage { app.effectiveLanguage }
@@ -55,6 +58,19 @@ struct ComposerView: View {
                     app.webSearch.toggle()
                 }
                 Spacer(minLength: 3)
+                Button(action: onCall) {
+                    Image(systemName: "phone.fill")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(isStreaming ? Theme.tertiaryText : Theme.accent)
+                        .frame(width: 30, height: 30)
+                        .background(Theme.field)
+                        .clipShape(Circle())
+                        .overlay(Circle().stroke(Theme.border, lineWidth: 0.8))
+                }
+                .buttonStyle(.plain)
+                .disabled(isStreaming)
+                .accessibilityLabel("语音通话")
+
                 Button(action: onPickModel) {
                     HStack(spacing: 5) {
                         Image(systemName: "cpu")
