@@ -448,5 +448,5 @@ enum AppConfig {
     static let defaultServer = "https://siliconnel.top/oss-api"
     static let defaultKBID = "e08d092f-ac67-4ca0-b19f-2de0432caed9"
     static let defaultKBName = "R1中文知识库"
-    static let appVersion = "1.1.0"
+    static let appVersion = "1.2.0"
 }

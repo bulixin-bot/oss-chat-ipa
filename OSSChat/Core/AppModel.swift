@@ -68,6 +68,7 @@ final class AppModel: ObservableObject {
         static let selectedProvider = "oss.selectedProvider"
         static let cloudProviders = "oss.cloudProviders"
         static let cloudSeeded = "oss.cloudSeeded"
+        static let liquidGlass = "app.liquidGlass"
     }
 
     private let defaults = UserDefaults.standard
@@ -96,6 +97,7 @@ final class AppModel: ObservableObject {
     @Published var nickname: String { didSet { defaults.set(nickname, forKey: Keys.nickname) } }
     @Published var instructions: String { didSet { defaults.set(instructions, forKey: Keys.instructions) } }
     @Published var replyStyle: ReplyStyle { didSet { defaults.set(replyStyle.rawValue, forKey: Keys.replyStyle) } }
+    @Published var liquidGlass: Bool { didSet { defaults.set(liquidGlass, forKey: Keys.liquidGlass) } }
 
     @Published var models: [ChatModel] = []
     @Published var modelsError: String?
@@ -142,6 +144,7 @@ final class AppModel: ObservableObject {
         nickname = defaults.string(forKey: Keys.nickname) ?? ""
         instructions = defaults.string(forKey: Keys.instructions) ?? ""
         replyStyle = ReplyStyle(rawValue: defaults.integer(forKey: Keys.replyStyle)) ?? .balanced
+        liquidGlass = defaults.object(forKey: Keys.liquidGlass) == nil ? true : defaults.bool(forKey: Keys.liquidGlass)
     }
 
     var isLoggedIn: Bool { !token.isEmpty }

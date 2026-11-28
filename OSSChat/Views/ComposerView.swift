@@ -121,12 +121,7 @@ struct ComposerView: View {
         .padding(.horizontal, 10)
         .padding(.top, 9)
         .padding(.bottom, 8)
-        .background(Theme.card)
-        .overlay(
-            RoundedRectangle(cornerRadius: 17, style: .continuous)
-                .stroke(Theme.border, lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
+        .appCard(cornerRadius: 17)
         .padding(.horizontal, 12)
         .padding(.bottom, 8)
     }

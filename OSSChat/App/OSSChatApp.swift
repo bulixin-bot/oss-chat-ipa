@@ -15,12 +15,19 @@ struct OSSChatApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .environmentObject(app)
-                .environmentObject(history)
-                .preferredColorScheme(app.colorScheme)
-                .environment(\.layoutDirection, app.effectiveLanguage.isRTL ? .rightToLeft : .leftToRight)
-                .tint(Theme.accent)
+            ZStack {
+                if app.liquidGlass {
+                    LiquidGlassBackdrop()
+                } else {
+                    Theme.background.ignoresSafeArea()
+                }
+                RootView()
+                    .environmentObject(app)
+                    .environmentObject(history)
+                    .preferredColorScheme(app.colorScheme)
+                    .environment(\.layoutDirection, app.effectiveLanguage.isRTL ? .rightToLeft : .leftToRight)
+                    .tint(Theme.accent)
+            }
         }
     }
 }

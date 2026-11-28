@@ -63,7 +63,7 @@ struct SettingsView: View {
             }
             .scrollDismissesKeyboardIfAvailable()
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(GlassScreenBackground())
         .alert(item: $settingsAlert) { item in
             switch item {
             case .logout:
@@ -161,12 +161,7 @@ struct SettingsView: View {
                 }
                 .buttonStyle(.plain)
             }
-            .background(Theme.card)
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(Theme.border, lineWidth: 1)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .appCard(cornerRadius: 14)
         }
     }
 
@@ -198,12 +193,7 @@ struct SettingsView: View {
                         .foregroundColor(Theme.tertiaryText)
                 }
                 .padding(14)
-                .background(Theme.card)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .stroke(Theme.border, lineWidth: 1)
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .appCard(cornerRadius: 14)
             }
             .buttonStyle(.plain)
         }
@@ -246,12 +236,7 @@ struct SettingsView: View {
                     .lineLimit(2)
             }
             .padding(14)
-            .background(Theme.card)
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(Theme.border, lineWidth: 1)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .appCard(cornerRadius: 14)
         }
     }
 
@@ -313,12 +298,7 @@ struct SettingsView: View {
                 }
                 .buttonStyle(.plain)
             }
-            .background(Theme.card)
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(Theme.border, lineWidth: 1)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .appCard(cornerRadius: 14)
         }
     }
 
@@ -353,12 +333,7 @@ struct SettingsView: View {
                 .tint(Theme.accent)
             }
             .padding(14)
-            .background(Theme.card)
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(Theme.border, lineWidth: 1)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .appCard(cornerRadius: 14)
         }
     }
 
@@ -366,6 +341,26 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             sectionTitle(L10n.t("settings.personalization", lang))
             VStack(alignment: .leading, spacing: 13) {
+                Toggle(isOn: $app.liquidGlass) {
+                    HStack(spacing: 11) {
+                        Image(systemName: "sparkles")
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundColor(Theme.accent)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(L10n.t("settings.glass", lang))
+                                .font(.system(size: 13, weight: .medium))
+                                .foregroundColor(Theme.primaryText)
+                            Text(L10n.t("settings.glass.hint", lang))
+                                .font(.system(size: 11))
+                                .foregroundColor(Theme.tertiaryText)
+                                .lineLimit(2)
+                        }
+                    }
+                }
+                .tint(Theme.accent)
+
+                Divider().overlay(Theme.border)
+
                 fieldLine(title: L10n.t("settings.nickname", lang), text: $app.nickname, placeholder: L10n.t("settings.nickname.placeholder", lang))
 
                 VStack(alignment: .leading, spacing: 6) {
@@ -407,12 +402,7 @@ struct SettingsView: View {
                 }
             }
             .padding(14)
-            .background(Theme.card)
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(Theme.border, lineWidth: 1)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .appCard(cornerRadius: 14)
         }
     }
 
@@ -432,12 +422,7 @@ struct SettingsView: View {
                         .foregroundColor(Theme.danger.opacity(0.8))
                 }
                 .padding(14)
-                .background(Theme.card)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .stroke(Theme.border, lineWidth: 1)
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .appCard(cornerRadius: 14)
             }
             .buttonStyle(.plain)
         }
@@ -474,12 +459,7 @@ struct SettingsView: View {
                 Divider().overlay(Theme.border)
                 externalLink(L10n.t("settings.oss.studio", lang), url: "https://siliconnel.top/studio/")
             }
-            .background(Theme.card)
-            .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(Theme.border, lineWidth: 1)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .appCard(cornerRadius: 14)
 
             Text(L10n.t("about.body", lang))
                 .font(.system(size: 11))

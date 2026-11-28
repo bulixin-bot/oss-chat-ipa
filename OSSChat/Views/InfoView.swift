@@ -44,7 +44,7 @@ struct InfoView: View {
                     .padding(.vertical, 18)
             }
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(GlassScreenBackground())
     }
 
     private var title: String {

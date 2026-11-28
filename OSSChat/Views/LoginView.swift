@@ -305,7 +305,7 @@ struct ConsentView: View {
             .padding(.horizontal, 22)
             .padding(.bottom, 26)
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(GlassScreenBackground())
         .interactiveDismissDisabled(true)
         .sheet(item: $infoType) { type in
             InfoView(type: type).environmentObject(app)
@@ -424,7 +424,7 @@ struct RegisterView: View {
                 .padding(.bottom, 26)
             }
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(GlassScreenBackground())
         .interactiveDismissDisabled(loading)
     }
 

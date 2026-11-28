@@ -28,15 +28,43 @@ extension UIColor {
 }
 
 enum Theme {
-    static let background = Color(light: 0xF6F6F8, dark: 0x0D0E11)
-    static let backgroundElevated = Color(light: 0xFFFFFF, dark: 0x141519)
-    static let sidebar = Color(light: 0xEFEFF2, dark: 0x111216)
-    static let card = Color(light: 0xFFFFFF, dark: 0x17181D)
-    static let field = Color(light: 0xFFFFFF, dark: 0x1B1D23)
-    static let userBubble = Color(light: 0xE6EAF7, dark: 0x262A38)
-    static let codeBackground = Color(light: 0xF1F2F5, dark: 0x0A0B0E)
-    static let divider = Color(light: 0xD9DBE1, dark: 0x292B32)
-    static let border = Color(light: 0xDADCE2, dark: 0x2A2D35)
+    static var glassEnabled: Bool {
+        UserDefaults.standard.object(forKey: "app.liquidGlass") as? Bool ?? true
+    }
+
+    private static func glassWhite(light: Double, dark: Double) -> Color {
+        Color(uiColor: UIColor { traits in
+            UIColor.white.withAlphaComponent(traits.userInterfaceStyle == .dark ? dark : light)
+        })
+    }
+
+    static var background: Color {
+        glassEnabled ? glassWhite(light: 0.04, dark: 0.08) : Color(light: 0xF6F6F8, dark: 0x0D0E11)
+    }
+    static var backgroundElevated: Color {
+        glassEnabled ? glassWhite(light: 0.60, dark: 0.13) : Color(light: 0xFFFFFF, dark: 0x141519)
+    }
+    static var sidebar: Color {
+        glassEnabled ? glassWhite(light: 0.34, dark: 0.05) : Color(light: 0xEFEFF2, dark: 0x111216)
+    }
+    static var card: Color {
+        glassEnabled ? glassWhite(light: 0.56, dark: 0.10) : Color(light: 0xFFFFFF, dark: 0x17181D)
+    }
+    static var field: Color {
+        glassEnabled ? glassWhite(light: 0.62, dark: 0.12) : Color(light: 0xFFFFFF, dark: 0x1B1D23)
+    }
+    static var userBubble: Color {
+        glassEnabled ? Color(hex: 0x4D6BFE).opacity(0.18) : Color(light: 0xE6EAF7, dark: 0x262A38)
+    }
+    static var codeBackground: Color {
+        glassEnabled ? glassWhite(light: 0.48, dark: 0.16) : Color(light: 0xF1F2F5, dark: 0x0A0B0E)
+    }
+    static var divider: Color {
+        glassEnabled ? glassWhite(light: 0.12, dark: 0.16) : Color(light: 0xD9DBE1, dark: 0x292B32)
+    }
+    static var border: Color {
+        glassEnabled ? glassWhite(light: 0.16, dark: 0.24) : Color(light: 0xDADCE2, dark: 0x2A2D35)
+    }
     static let primaryText = Color(light: 0x15171C, dark: 0xF2F3F5)
     static let secondaryText = Color(light: 0x646973, dark: 0x9CA1AA)
     static let tertiaryText = Color(light: 0x8B909A, dark: 0x717783)

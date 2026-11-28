@@ -65,7 +65,7 @@ struct ModelPickerView: View {
             }
             .buttonStyle(.plain)
         }
-        .background(Theme.background.ignoresSafeArea())
+        .background(GlassScreenBackground())
         .interactiveDismissDisabled(refreshing)
         .sheet(isPresented: $showProviders) {
             CloudProviderManagerView()
