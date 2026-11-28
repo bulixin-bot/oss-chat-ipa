@@ -7,10 +7,6 @@ struct InterfaceLanguagePickerView: View {
 
     private var lang: InAppLanguage { app.effectiveLanguage }
 
-    private var commonLanguages: [InAppLanguage] {
-        [.system, .zhHans, .zhHant, .en, .ja, .ko, .es, .fr, .de, .ru, .ar, .pt, .it, .hi, .th, .vi]
-    }
-
     private var filtered: [InAppLanguage] {
         let all = InAppLanguage.allCases
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -26,34 +22,17 @@ struct InterfaceLanguagePickerView: View {
     var body: some View {
         NavigationView {
             List {
-                if query.isEmpty {
-                    Section {
-                        ForEach(commonLanguages) { language in
-                            row(language)
-                        }
-                    } header: {
-                        Text(L10n.t("settings.interface.common", lang))
-                    }
-                    Section {
+                Section {
+                    if filtered.isEmpty {
+                        Text(L10n.t("chat.nomatch", lang))
+                            .foregroundColor(Theme.secondaryText)
+                    } else {
                         ForEach(filtered) { language in
                             row(language)
                         }
-                    } header: {
-                        Text(L10n.t("settings.interface.all", lang))
                     }
-                } else {
-                    Section {
-                        if filtered.isEmpty {
-                            Text(L10n.t("chat.nomatch", lang))
-                                .foregroundColor(Theme.secondaryText)
-                        } else {
-                            ForEach(filtered) { language in
-                                row(language)
-                            }
-                        }
-                    } header: {
-                        Text(L10n.t("settings.interface.all", lang))
-                    }
+                } header: {
+                    Text(L10n.t("settings.interface.all", lang))
                 }
             }
             .listStyle(.insetGrouped)
@@ -76,6 +55,8 @@ struct InterfaceLanguagePickerView: View {
             dismiss()
         } label: {
             HStack(spacing: 12) {
+                Text(language.flag)
+                    .font(.system(size: 20))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(language == .system ? L10n.t("settings.language.system", lang) : language.nativeName)
                         .font(.system(size: 14, weight: .medium))

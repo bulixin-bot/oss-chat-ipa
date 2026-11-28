@@ -135,6 +135,27 @@ enum AppearanceMode: String, CaseIterable, Identifiable, Hashable {
     var id: String { rawValue }
 }
 
+// MARK: - Language flags
+
+enum LanguageFlags {
+    private static let flags: [String: String] = [
+        "zh-CN": "🇨🇳", "zh-Hans": "🇨🇳", "zh-TW": "🇨🇳", "zh-Hant": "🇨🇳",
+        "en": "🇬🇧", "ja": "🇯🇵", "ko": "🇰🇷", "es": "🇪🇸", "fr": "🇫🇷",
+        "de": "🇩🇪", "ru": "🇷🇺", "ar": "🇸🇦", "pt": "🇵🇹", "it": "🇮🇹",
+        "hi": "🇮🇳", "bn": "🇧🇩", "ta": "🇮🇳", "te": "🇮🇳", "mr": "🇮🇳",
+        "gu": "🇮🇳", "pa": "🇮🇳", "ur": "🇵🇰", "th": "🇹🇭", "vi": "🇻🇳",
+        "id": "🇮🇩", "ms": "🇲🇾", "fil": "🇵🇭", "tr": "🇹🇷", "nl": "🇳🇱",
+        "pl": "🇵🇱", "uk": "🇺🇦", "fa": "🇮🇷", "he": "🇮🇱", "sw": "🇰🇪",
+        "ro": "🇷🇴", "hu": "🇭🇺", "cs": "🇨🇿", "el": "🇬🇷", "sv": "🇸🇪",
+        "da": "🇩🇰", "no": "🇳🇴", "fi": "🇫🇮"
+    ]
+
+    static func flag(_ code: String) -> String {
+        if code.isEmpty { return "🌐" }
+        return flags[code] ?? "🌐"
+    }
+}
+
 enum InAppLanguage: String, CaseIterable, Identifiable, Hashable {
     case system
     case zhHans = "zh-CN"
@@ -165,6 +186,8 @@ enum InAppLanguage: String, CaseIterable, Identifiable, Hashable {
     var isEnglish: Bool { resolved == .en }
     var isChinese: Bool { resolved == .zhHans || resolved == .zhHant }
     var isRTL: Bool { [.ar, .fa, .he, .ur].contains(resolved) }
+
+    var flag: String { self == .system ? "🌐" : LanguageFlags.flag(rawValue) }
 
     var nativeName: String {
         switch self {
@@ -443,6 +466,7 @@ struct ReplyLanguage: Identifiable, Hashable {
     let englishName: String
 
     var id: String { code.isEmpty ? "follow" : code }
+    var flag: String { LanguageFlags.flag(code) }
 }
 
 enum LanguageCatalog {

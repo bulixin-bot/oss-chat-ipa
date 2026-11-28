@@ -258,7 +258,7 @@ struct SettingsView: View {
                                 .lineLimit(2)
                         }
                         Spacer()
-                        Text(app.language == .system ? L10n.t("settings.language.system", lang) : app.language.nativeName)
+                        Text(app.language == .system ? "🌐 \(L10n.t("settings.language.system", lang))" : "\(app.language.flag) \(app.language.nativeName)")
                             .font(.system(size: 12, weight: .medium))
                             .foregroundColor(Theme.accent)
                             .lineLimit(1)
@@ -286,7 +286,7 @@ struct SettingsView: View {
                                 .lineLimit(2)
                         }
                         Spacer()
-                        Text(app.replyLanguageName)
+                        Text("\(app.replyLanguage.flag) \(app.replyLanguageName)")
                             .font(.system(size: 12, weight: .medium))
                             .foregroundColor(Theme.accent)
                             .lineLimit(1)

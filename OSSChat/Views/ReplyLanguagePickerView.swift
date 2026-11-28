@@ -27,6 +27,8 @@ struct ReplyLanguagePickerView: View {
                             dismiss()
                         } label: {
                             HStack(spacing: 12) {
+                                Text(language.flag)
+                                    .font(.system(size: 20))
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(language.nativeName)
                                         .font(.system(size: 15, weight: .medium))
