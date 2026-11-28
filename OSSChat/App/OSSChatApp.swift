@@ -1,0 +1,39 @@
+import SwiftUI
+import UIKit
+
+@main
+@MainActor
+struct OSSChatApp: App {
+    @StateObject private var app = AppModel()
+    @StateObject private var history = HistoryStore()
+
+    init() {
+        UITextView.appearance().backgroundColor = .clear
+        UITableView.appearance().backgroundColor = .clear
+        UISwitch.appearance().onTintColor = UIColor(hex: 0x4D6BFE)
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+                .environmentObject(app)
+                .environmentObject(history)
+                .preferredColorScheme(app.colorScheme)
+                .tint(Theme.accent)
+        }
+    }
+}
+
+struct RootView: View {
+    @EnvironmentObject private var app: AppModel
+
+    var body: some View {
+        Group {
+            if app.isLoggedIn {
+                ChatView()
+            } else {
+                LoginView()
+            }
+        }
+    }
+}

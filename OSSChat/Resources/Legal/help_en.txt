@@ -1,0 +1,71 @@
+OSS Chat Help
+
+1. First Use
+1. Open the App. The login page does not show the server IP by default.
+2. The server address is preconfigured in the App, and the login page does not offer an option to change it. To change servers, contact the administrator for a new installation package.
+3. Check "I have read and agree to the User Agreement and Privacy Policy".
+4. Tap "Sign In" and enter your email and password. If you do not have an account, tap "Sign Up".
+
+2. Signing Up
+1. Tap "Sign Up", enter a nickname, email address, password, and confirm the password again.
+2. After successful registration you are signed in automatically. If the server has disabled registration, or a new user requires administrator approval, the App shows the corresponding error.
+3. Account permissions are configured by the server administrator. Regular users can use the models opened by the server by default.
+
+3. Selecting Models
+1. The model button is above the input box, and the whole row is tappable.
+2. The top of the dialog lists "External Models" — endpoints you added yourself. Below it are "Built-in Models" — models provided by the server.
+3. If there are no external models, the App shows "No external models". The option to add custom endpoints has been removed in the new version.
+4. Existing external endpoints can still be selected. External endpoints support OpenAI-compatible addresses; for Ollama you can enter http://IP:11434.
+5. External models now also support web search: the App first calls the server search endpoint, then injects the results into the request as context.
+
+4. Deep Thinking and Knowledge Base
+1. "Deep Thinking" is now combined with the R1 Chinese Knowledge Base. When enabled, the App requests model reasoning and performs knowledge base retrieval at the same time; when disabled, it is a normal chat.
+2. Models such as gpt-oss and DeepSeek-R1 use native reasoning. Smaller models are prompted to "think first" through the system prompt, and the effect depends on the model itself.
+3. You can change the knowledge base ID under "More → Knowledge Base Settings". The default is the R1 Chinese Knowledge Base.
+4. If a knowledge base volume is still being imported, it cannot be searched yet; completed volumes can be searched normally.
+
+5. Web Search
+1. "Web Search" uses the server gateway's web_search and requires web.search.enable to be enabled on the server.
+2. It works with both built-in and external models. For external models, the App first calls /api/web/search, then injects summaries and real links into the request.
+3. Search takes extra time. If it fails, the App shows a prompt and answers directly instead.
+
+6. Long Context
+1. The client does not truncate the conversation; the entire history is sent to the model.
+2. How much can be included depends on the model's context length and server configuration. If it is too large, the server may return an error or truncate.
+3. For important conversations, start a new session regularly or copy and save the content.
+
+7. Sending, Voice, and Attachments
+1. The send button is in the lower-right corner of the input box. After you type, a blue ↑ appears; while generating it becomes ■, and tapping it stops generation.
+2. The input box also has a microphone. Tap once to start voice recognition; recognized text is appended to the input box. Tap again to stop.
+3. The ＋ at the lower left is the unified image/file entry. You can take a photo, choose from the gallery, or choose a file. Attachments appear as chips; tap a chip to remove it.
+4. When a free model hits a 429 rate limit, the App automatically switches in the order "other OVH models → Pollinations → DeepSeek official cloud"; you do not need to switch manually. Each OVH model allows about 2 RPM, and rotation gives you a few more requests.
+5. Voice playback at the top uses the system TTS engine with media volume first. If the system engine or voice pack is unavailable, or synthesis fails, the App automatically switches to the server's online voice and requires a network connection.
+6. Replies are displayed as a stream. If the model returns reasoning, the thinking process is collapsed above the reply.
+7. The model picker groups models into "Normal Chat Models / Coding Models / Image Models". The coding section includes code-friendly models such as Coder, Codex, Mistral Small, Qwen3.6, and Poolside Laguna.
+7.1 The model picker now includes "NVIDIA Cloud", with six built-in models: Nemotron 3 Ultra, Nemotron 3.5 Super VL, Nemotron 3 Nano Omni, Poolside Laguna, Step 5 Preview, and MiniMax M3.1 Flash. No API key is needed; select one to use it.
+7.2 The model picker now includes "Google Gemini Cloud", with Gemini 3.6 Flash, Gemini 3.5 Flash, and Gemini 3.1 Flash Lite built in. Requests go through the server proxy by default, so no VPN or API key is needed.
+7.3 The model list has been simplified: OVHcloud is fixed to 6 selected chat models instead of pulling in every bge/embedding/translate/vision model. External streaming requests that receive no response for 75 seconds now show a timeout instead of "Requesting external endpoint…" forever.
+7.4 Google Gemini image models have been removed from the App; the image section no longer shows Google image generation.
+8. The image models are limited to Sana Free, Sana Anime, Sana Realistic, and Sana Illustration. Select one and enter a scene description to generate an image. Chinese descriptions are automatically translated into English first to avoid literal translation issues. The free version allows about 1 image per 45 seconds, and image mode does not support attachments.
+9. Tap a generated image to preview it full-screen in the App. "Save to Gallery" on the right side of the preview saves it to the system gallery. Free-version images include a pollinations.ai watermark in the lower-right corner.
+10. Under Settings → Help & Feedback → Free API Key Signup, you can open the official API key pages for Gemini, Groq, SiliconFlow, Zhipu, Bailian, and OpenRouter.
+
+8. Common Questions
+1. The model button does not respond: first check whether the model list is empty and tap "Refresh Model List". If it is still empty, check your network and sign-in status.
+2. Sign-in fails: check the network, account password, and server status, then try again later.
+3. Registration fails: the server may have disabled registration, or the email already exists. Contact the server administrator.
+4. Chat returns 401/403: the token has expired or permissions are insufficient. Sign out and sign in again.
+5. Replies are slow: CPU inference, knowledge base retrieval, and web search all add time. Turn off Deep Thinking or Smart Search and try again.
+6. External endpoint error: check whether the Base URL includes the correct /v1, whether the API key is valid, and whether the model ID exists.
+7. Voice playback has no sound: first confirm that 🔊 is on and media volume is not 0. The first enable initializes the system voice; if that fails, the App automatically switches to online voice. If there is still no sound, install a Chinese TTS voice pack in system settings or check the network.
+
+9. Security Recommendations
+1. Use HTTPS and a domain for the server whenever possible; do not expose a bare public IP long-term.
+2. Do not send your root password, API keys, or login tokens to others.
+3. Regularly revoke unused API keys on the server and check for abnormal calls.
+4. Do not send ID cards, bank cards, home addresses, medical records, or other sensitive information in chat.
+
+10. Interface Guide
+1. At the top left, ☰ opens chat history; at the top right, 🔊/🔇 toggles voice playback; the far-right ⊕ starts a new conversation.
+2. Above the input card are model selection and status prompts. Inside the card are "Deep Thinking", "Web Search", ＋, the microphone, and the send button.
+3. Images require a model that supports vision. Built-in models do not currently accept images; switch to an external model before sending one.
