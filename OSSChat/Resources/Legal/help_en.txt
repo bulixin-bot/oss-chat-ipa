@@ -25,7 +25,7 @@ OSS Chat iOS Help
 4. This iOS version does not yet support images, file attachments, or voice input. Use the Android version for those.
 
 4. Language
-1. Interface language: Follow system, Simplified Chinese, English.
+1. Interface language: Settings → Language → Interface language, with 40 languages. Core settings labels are localized; a few screens fall back to English.
 2. AI reply language: Settings → Language → AI reply language, with 40+ languages. It changes only the model's answer language, not the interface.
 3. Code, proper nouns, and names may stay in their original form. That is model behavior, not a broken language setting.
 

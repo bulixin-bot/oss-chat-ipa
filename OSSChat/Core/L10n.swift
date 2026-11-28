@@ -1,12 +1,24 @@
 import Foundation
 
 enum L10n {
+    private static let uiTables: [String: [String: String]] = {
+        guard let url = Bundle.main.url(forResource: "LocalizableUI", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let object = try? JSONDecoder().decode([String: [String: String]].self, from: data) else {
+            return [:]
+        }
+        return object
+    }()
+
     static func t(_ key: String, _ language: InAppLanguage) -> String {
         let lang = language.resolved
-        if lang == .en {
-            return en[key] ?? zh[key] ?? key
+        if let value = uiTables[lang.rawValue]?[key] {
+            return value
         }
-        return zh[key] ?? en[key] ?? key
+        if lang.isChinese {
+            return zh[key] ?? en[key] ?? key
+        }
+        return en[key] ?? zh[key] ?? key
     }
 
     static func f(_ key: String, _ language: InAppLanguage, _ args: CVarArg...) -> String {
@@ -213,6 +225,12 @@ enum L10n {
         "settings.cloud.manage": "管理云端模型",
         "settings.cloud.summary": "%d 个接口 · %d 个模型",
         "settings.uiLanguage": "界面语言",
+        "settings.uiLanguage.more": "更多界面语言",
+        "settings.interface.title": "界面语言",
+        "settings.interface.search": "搜索语言",
+        "settings.interface.common": "常用语言",
+        "settings.interface.all": "全部语言",
+        "settings.interface.hint": "选择后立即生效；部分页面仍会使用英文兜底",
         "settings.replyLanguage": "AI 回复语言",
         "settings.replyLanguage.hint": "只影响模型回答语言，不改变界面",
         "settings.replyLanguage.follow": "跟随界面",
@@ -241,6 +259,8 @@ enum L10n {
         "provider.fetch.empty": "接口没有返回可用聊天模型",
         "provider.fetchsuccess": "已获取 %d 个模型",
         "provider.enabled": "启用这个接口",
+        "provider.streaming": "流式输出",
+        "provider.streaming.hint": "接口不支持 SSE 流式时请关闭；关闭后会等待完整回复。",
         "provider.delete": "删除这个接口",
         "provider.custom.name": "自定义接口",
         "provider.custom.note": "OpenAI 兼容"
@@ -445,6 +465,12 @@ enum L10n {
         "settings.cloud.manage": "Manage cloud models",
         "settings.cloud.summary": "%d endpoints · %d models",
         "settings.uiLanguage": "Interface language",
+        "settings.uiLanguage.more": "More interface languages",
+        "settings.interface.title": "Interface language",
+        "settings.interface.search": "Search languages",
+        "settings.interface.common": "Common languages",
+        "settings.interface.all": "All languages",
+        "settings.interface.hint": "Applies immediately; some screens still fall back to English",
         "settings.replyLanguage": "AI reply language",
         "settings.replyLanguage.hint": "Changes only the model's answer language, not the interface",
         "settings.replyLanguage.follow": "Follow interface",
@@ -473,6 +499,8 @@ enum L10n {
         "provider.fetch.empty": "The endpoint returned no usable chat models",
         "provider.fetchsuccess": "%d models fetched",
         "provider.enabled": "Enable this endpoint",
+        "provider.streaming": "Streaming",
+        "provider.streaming.hint": "Turn off if the endpoint does not support SSE; the app will wait for the full reply.",
         "provider.delete": "Delete this endpoint",
         "provider.custom.name": "Custom endpoint",
         "provider.custom.note": "OpenAI-compatible"

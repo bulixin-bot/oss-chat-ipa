@@ -16,12 +16,14 @@ enum SettingsSheet: Identifiable {
     case info(InfoType)
     case cloud
     case reply
+    case interface
 
     var id: String {
         switch self {
         case .info(let type): return "info-\(type.rawValue)"
         case .cloud: return "cloud"
         case .reply: return "reply"
+        case .interface: return "interface"
         }
     }
 }
@@ -94,6 +96,8 @@ struct SettingsView: View {
                 CloudProviderManagerView().environmentObject(app)
             case .reply:
                 ReplyLanguagePickerView().environmentObject(app)
+            case .interface:
+                InterfaceLanguagePickerView().environmentObject(app)
             }
         }
     }
@@ -255,18 +259,31 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 10) {
             sectionTitle(L10n.t("settings.language", lang))
             VStack(spacing: 0) {
-                VStack(alignment: .leading, spacing: 9) {
-                    Text(L10n.t("settings.uiLanguage", lang))
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(Theme.secondaryText)
-                    Picker("", selection: $app.language) {
-                        Text(L10n.t("settings.language.system", lang)).tag(InAppLanguage.system)
-                        Text(L10n.t("settings.language.zh", lang)).tag(InAppLanguage.zhHans)
-                        Text(L10n.t("settings.language.en", lang)).tag(InAppLanguage.en)
+                Button {
+                    activeSheet = .interface
+                } label: {
+                    HStack(spacing: 10) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(L10n.t("settings.uiLanguage", lang))
+                                .font(.system(size: 13, weight: .medium))
+                                .foregroundColor(Theme.primaryText)
+                            Text(L10n.t("settings.interface.hint", lang))
+                                .font(.system(size: 11))
+                                .foregroundColor(Theme.tertiaryText)
+                                .lineLimit(2)
+                        }
+                        Spacer()
+                        Text(app.language == .system ? L10n.t("settings.language.system", lang) : app.language.nativeName)
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(Theme.accent)
+                            .lineLimit(1)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundColor(Theme.tertiaryText)
                     }
-                    .pickerStyle(.segmented)
+                    .padding(14)
                 }
-                .padding(14)
+                .buttonStyle(.plain)
 
                 Divider().overlay(Theme.border)
 

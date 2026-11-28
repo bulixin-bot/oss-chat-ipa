@@ -260,11 +260,10 @@ struct LanguageMenu: View {
     }
 
     private func displayName(_ language: InAppLanguage) -> String {
-        switch language {
-        case .system: return L10n.t("settings.language.system", app.effectiveLanguage)
-        case .zhHans: return "简体中文"
-        case .en: return "English"
+        if language == .system {
+            return L10n.t("settings.language.system", app.effectiveLanguage)
         }
+        return language.nativeName
     }
 }
 

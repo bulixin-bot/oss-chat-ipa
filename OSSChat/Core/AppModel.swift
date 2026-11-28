@@ -109,7 +109,9 @@ final class AppModel: ObservableObject {
         server = storedServer.isEmpty ? AppConfig.defaultServer : storedServer
         privacyAccepted = defaults.bool(forKey: Keys.privacyAccepted)
         appearance = AppearanceMode(rawValue: defaults.string(forKey: Keys.appearance) ?? "") ?? .system
-        language = InAppLanguage(rawValue: defaults.string(forKey: Keys.language) ?? "") ?? .system
+        let storedLanguage = defaults.string(forKey: Keys.language) ?? ""
+        language = InAppLanguage(rawValue: storedLanguage)
+            ?? (storedLanguage == "zhHans" ? .zhHans : (storedLanguage == "en" ? .en : .system))
         let scale = defaults.double(forKey: Keys.fontScale)
         fontScale = scale <= 0 ? 1.0 : scale
         selectedModelID = defaults.string(forKey: Keys.selectedModel) ?? ""

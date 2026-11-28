@@ -137,24 +137,102 @@ enum AppearanceMode: String, CaseIterable, Identifiable, Hashable {
 
 enum InAppLanguage: String, CaseIterable, Identifiable, Hashable {
     case system
-    case zhHans
+    case zhHans = "zh-CN"
+    case zhHant = "zh-TW"
     case en
+    case ja, ko, es, fr, de, ru, ar, pt, it
+    case hi, bn, ta, te, mr, gu, pa, ur
+    case th, vi, id, ms, fil, tr, nl, pl, uk, fa
+    case he, sw, ro, hu, cs, el, sv, da, no, fi
 
     var id: String { rawValue }
 
     var resolved: InAppLanguage {
         guard self == .system else { return self }
-        let preferred = Locale.preferredLanguages.first ?? "en"
-        return preferred.lowercased().hasPrefix("zh") ? .zhHans : .en
+        let preferred = (Locale.preferredLanguages.first ?? "en").lowercased()
+        if preferred.hasPrefix("zh-hant") || preferred.hasPrefix("zh-tw") || preferred.hasPrefix("zh-hk") {
+            return .zhHant
+        }
+        if preferred.hasPrefix("zh") { return .zhHans }
+        for language in Self.allCases where language != .system {
+            if preferred == language.rawValue.lowercased() || preferred.hasPrefix(language.rawValue.lowercased()) {
+                return language
+            }
+        }
+        return .en
     }
 
     var isEnglish: Bool { resolved == .en }
+    var isChinese: Bool { resolved == .zhHans || resolved == .zhHant }
+    var isRTL: Bool { [.ar, .fa, .he, .ur].contains(resolved) }
+
+    var nativeName: String {
+        switch self {
+        case .system: return "Auto"
+        case .zhHans: return "简体中文"
+        case .zhHant: return "繁體中文"
+        case .en: return "English"
+        case .ja: return "日本語"
+        case .ko: return "한국어"
+        case .es: return "Español"
+        case .fr: return "Français"
+        case .de: return "Deutsch"
+        case .ru: return "Русский"
+        case .ar: return "العربية"
+        case .pt: return "Português"
+        case .it: return "Italiano"
+        case .hi: return "हिन्दी"
+        case .bn: return "বাংলা"
+        case .ta: return "தமிழ்"
+        case .te: return "తెలుగు"
+        case .mr: return "मराठी"
+        case .gu: return "ગુજરાતી"
+        case .pa: return "ਪੰਜਾਬੀ"
+        case .ur: return "اردو"
+        case .th: return "ไทย"
+        case .vi: return "Tiếng Việt"
+        case .id: return "Bahasa Indonesia"
+        case .ms: return "Bahasa Melayu"
+        case .fil: return "Filipino"
+        case .tr: return "Türkçe"
+        case .nl: return "Nederlands"
+        case .pl: return "Polski"
+        case .uk: return "Українська"
+        case .fa: return "فارسی"
+        case .he: return "עברית"
+        case .sw: return "Kiswahili"
+        case .ro: return "Română"
+        case .hu: return "Magyar"
+        case .cs: return "Čeština"
+        case .el: return "Ελληνικά"
+        case .sv: return "Svenska"
+        case .da: return "Dansk"
+        case .no: return "Norsk"
+        case .fi: return "Suomi"
+        }
+    }
+
+    var englishName: String {
+        guard self != .system else { return "System" }
+        return Locale(identifier: "en").localizedString(forIdentifier: rawValue) ?? nativeName
+    }
+
+    var locale: Locale {
+        switch resolved {
+        case .zhHans: return Locale(identifier: "zh-Hans")
+        case .zhHant: return Locale(identifier: "zh-Hant")
+        case .system: return Locale.current
+        default: return Locale(identifier: resolved.rawValue)
+        }
+    }
 
     var shortLabel: String {
         switch self {
         case .system: return "Auto"
         case .zhHans: return "中文"
+        case .zhHant: return "繁中"
         case .en: return "EN"
+        default: return nativeName
         }
     }
 }
@@ -179,6 +257,7 @@ struct CloudProvider: Identifiable, Codable, Hashable {
     var enabled: Bool
     var note: String
     var fixedModels: Bool
+    var streaming: Bool
 
     init(id: String = "custom-\(UUID().uuidString)",
          name: String,
@@ -188,7 +267,8 @@ struct CloudProvider: Identifiable, Codable, Hashable {
          builtin: Bool = false,
          enabled: Bool = true,
          note: String = "",
-         fixedModels: Bool = false) {
+         fixedModels: Bool = false,
+         streaming: Bool = true) {
         self.id = id
         self.name = name
         self.baseURL = CloudProvider.normalize(baseURL)
@@ -198,10 +278,11 @@ struct CloudProvider: Identifiable, Codable, Hashable {
         self.enabled = enabled
         self.note = note
         self.fixedModels = fixedModels
+        self.streaming = streaming
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, name, baseURL, apiKey, models, builtin, enabled, note, fixedModels
+        case id, name, baseURL, apiKey, models, builtin, enabled, note, fixedModels, streaming
     }
 
     init(from decoder: Decoder) throws {
@@ -215,6 +296,7 @@ struct CloudProvider: Identifiable, Codable, Hashable {
         enabled = (try? c.decode(Bool.self, forKey: .enabled)) ?? true
         note = (try? c.decode(String.self, forKey: .note)) ?? ""
         fixedModels = (try? c.decode(Bool.self, forKey: .fixedModels)) ?? false
+        streaming = (try? c.decode(Bool.self, forKey: .streaming)) ?? true
     }
 
     static func normalize(_ raw: String) -> String {
@@ -296,7 +378,8 @@ struct CloudProvider: Identifiable, Codable, Hashable {
                 builtin: true,
                 enabled: true,
                 note: "走服务器代理 · 内置通道",
-                fixedModels: true
+                fixedModels: true,
+                streaming: false
             ),
             CloudProvider(
                 id: "ovh-free",

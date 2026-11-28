@@ -219,6 +219,13 @@ struct CloudProviderEditorView: View {
                 Section {
                     Toggle(L10n.t("provider.enabled", lang), isOn: $draft.enabled)
                         .tint(Theme.accent)
+                    if !draft.builtin {
+                        Toggle(L10n.t("provider.streaming", lang), isOn: $draft.streaming)
+                            .tint(Theme.accent)
+                    }
+                } footer: {
+                    Text(L10n.t("provider.streaming.hint", lang))
+                        .font(.system(size: 11))
                 }
 
                 if !draft.builtin {

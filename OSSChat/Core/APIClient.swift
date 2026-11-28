@@ -207,7 +207,9 @@ final class APIClient {
         if !provider.apiKey.isEmpty {
             request.setValue("Bearer \(provider.apiKey)", forHTTPHeaderField: "Authorization")
         }
-        request.httpBody = try JSONSerialization.data(withJSONObject: payload, options: [])
+        var body = payload
+        body["stream"] = provider.streaming
+        request.httpBody = try JSONSerialization.data(withJSONObject: body, options: [])
 
         let (bytes, response) = try await session.bytes(for: request)
         guard let http = response as? HTTPURLResponse else { throw APIError.decoding("not an HTTP response") }
@@ -249,6 +251,9 @@ final class APIClient {
                 }
                 throw APIError.transport(String(describing: error))
             }
+            if let message = Self.messageText(object) {
+                throw APIError.transport(message)
+            }
             guard let choices = object["choices"] as? [Any], let first = choices.first as? [String: Any] else {
                 continue
             }
@@ -285,6 +290,9 @@ final class APIClient {
             }
             throw APIError.transport(String(describing: error))
         }
+        if let message = Self.messageText(object) {
+            throw APIError.transport(message)
+        }
         guard let choices = object["choices"] as? [Any], let first = choices.first as? [String: Any] else {
             throw APIError.decoding("response has no choices")
         }
@@ -308,6 +316,13 @@ final class APIClient {
         }
         let content = Self.extractContent(first["text"])
         if !content.isEmpty { await onDelta(content, "") }
+    }
+
+    private static func messageText(_ object: [String: Any]) -> String? {
+        if let message = object["message"] as? String, !message.isEmpty { return message }
+        if let detail = object["detail"] as? String, !detail.isEmpty { return detail }
+        if let error = object["error"] as? String, !error.isEmpty { return error }
+        return nil
     }
 
     private static func extractContent(_ value: Any?) -> String {

@@ -19,6 +19,7 @@ struct OSSChatApp: App {
                 .environmentObject(app)
                 .environmentObject(history)
                 .preferredColorScheme(app.colorScheme)
+                .environment(\.layoutDirection, app.effectiveLanguage.isRTL ? .rightToLeft : .leftToRight)
                 .tint(Theme.accent)
         }
     }
