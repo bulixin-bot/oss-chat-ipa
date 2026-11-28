@@ -25,6 +25,7 @@ struct VoiceCallView: View {
     @State private var requestTask: Task<Void, Never>?
     @State private var timer: Timer?
     @State private var watchdog: DispatchWorkItem?
+    @State private var speechPollTask: Task<Void, Never>?
 
     private enum CallState: Equatable {
         case connecting, listening, thinking, speaking, muted, failed
@@ -363,6 +364,7 @@ struct VoiceCallView: View {
         transcript = lastUserLine + "\n" + aiLabel + "：" + text
         state = .speaking
         speech.speak(text, language: lang)
+        startSpeechPoll()
 
         watchdog?.cancel()
         let work = DispatchWorkItem {
@@ -377,13 +379,44 @@ struct VoiceCallView: View {
     private func resumeListening() {
         watchdog?.cancel()
         watchdog = nil
+        speechPollTask?.cancel()
+        speechPollTask = nil
         guard active else { return }
         if muted {
             state = .muted
             return
         }
         state = .listening
-        speech.startListening()
+        // 留一点时间给 TTS 尾音和音频路由释放，再开麦。
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            guard active, !muted, state == .listening else { return }
+            speech.startListening()
+        }
+    }
+
+    /// AVSpeechSynthesizer 的 didFinish 偶发不回调时，用播放状态兜底恢复聆听。
+    private func startSpeechPoll() {
+        speechPollTask?.cancel()
+        let started = Date()
+        speechPollTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            var observed = false
+            for _ in 0..<110 {
+                if Task.isCancelled { return }
+                guard active, state == .speaking else { return }
+                if speech.isSpeakingNow { observed = true }
+                if observed && !speech.isSpeakingNow {
+                    try? await Task.sleep(nanoseconds: 350_000_000)
+                    if active, state == .speaking { resumeListening() }
+                    return
+                }
+                if !observed && Date().timeIntervalSince(started) > 5 {
+                    resumeListening()
+                    return
+                }
+                try? await Task.sleep(nanoseconds: 400_000_000)
+            }
+        }
     }
 
     private func scheduleListening(after seconds: Double) {
@@ -472,6 +505,7 @@ struct VoiceCallView: View {
             currentJobID = nil
         }
         watchdog?.cancel()
+        speechPollTask?.cancel()
         timer?.invalidate()
         speech.stopAll()
         persist()
@@ -482,6 +516,7 @@ struct VoiceCallView: View {
         active = false
         requestTask?.cancel()
         watchdog?.cancel()
+        speechPollTask?.cancel()
         timer?.invalidate()
         speech.stopAll()
     }

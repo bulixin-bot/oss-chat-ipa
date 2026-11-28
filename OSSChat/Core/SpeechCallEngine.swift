@@ -25,6 +25,7 @@ final class SpeechCallEngine: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private var speakerEnabled = true
     private var finalSent = false
     private var lastLevelTick: CFAbsoluteTime = 0
+    private var recognitionGeneration = 0
 
     override init() {
         super.init()
@@ -79,7 +80,8 @@ final class SpeechCallEngine: NSObject, ObservableObject, AVSpeechSynthesizerDel
         do {
             var options: AVAudioSession.CategoryOptions = [.allowBluetooth, .duckOthers]
             if speakerEnabled { options.insert(.defaultToSpeaker) }
-            try audioSession.setCategory(.playAndRecord, mode: .voiceChat, options: options)
+            // 不用 voiceChat：它的回声抑制/通话处理在部分机型上会让连续识别收不到声音。
+            try audioSession.setCategory(.playAndRecord, mode: .default, options: options)
             try audioSession.setActive(true, options: [])
             try audioSession.overrideOutputAudioPort(speakerEnabled ? .speaker : .none)
         } catch {
@@ -94,6 +96,7 @@ final class SpeechCallEngine: NSObject, ObservableObject, AVSpeechSynthesizerDel
             return
         }
         stopListening()
+        let generation = recognitionGeneration
         finalSent = false
         configureSession()
 
@@ -131,7 +134,7 @@ final class SpeechCallEngine: NSObject, ObservableObject, AVSpeechSynthesizerDel
             if let result {
                 let text = result.bestTranscription.formattedString
                 DispatchQueue.main.async {
-                    guard self.isListening else { return }
+                    guard self.isListening, generation == self.recognitionGeneration else { return }
                     self.onPartial?(text)
                     if result.isFinal && !self.finalSent {
                         self.finalSent = true
@@ -147,7 +150,7 @@ final class SpeechCallEngine: NSObject, ObservableObject, AVSpeechSynthesizerDel
             }
             if let error {
                 DispatchQueue.main.async {
-                    guard self.isListening else { return }
+                    guard self.isListening, generation == self.recognitionGeneration else { return }
                     self.stopListening()
                     self.onError?(error.localizedDescription)
                 }
@@ -156,6 +159,7 @@ final class SpeechCallEngine: NSObject, ObservableObject, AVSpeechSynthesizerDel
     }
 
     func stopListening() {
+        recognitionGeneration += 1
         isListening = false
         if audioEngine.isRunning {
             audioEngine.stop()
@@ -179,7 +183,13 @@ final class SpeechCallEngine: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     func setSpeaker(_ enabled: Bool) {
         speakerEnabled = enabled
-        configureSession()
+        if isListening {
+            stopListening()
+            configureSession()
+            startListening()
+        } else {
+            configureSession()
+        }
     }
 
     func speak(_ text: String, language: InAppLanguage) {
@@ -200,6 +210,8 @@ final class SpeechCallEngine: NSObject, ObservableObject, AVSpeechSynthesizerDel
         utterance.pitchMultiplier = 1.0
         synthesizer.speak(utterance)
     }
+
+    var isSpeakingNow: Bool { synthesizer.isSpeaking }
 
     func interruptSpeaking() {
         if synthesizer.isSpeaking {
