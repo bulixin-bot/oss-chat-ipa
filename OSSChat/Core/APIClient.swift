@@ -412,7 +412,7 @@ final class APIClient {
             }
             guard (200..<300).contains(http.statusCode) else {
                 let text = String(data: data, encoding: .utf8) ?? ""
-                if let parsed = Self.detailText(text), parsed.lowercased().contains("region_not_supported") {
+                if text.lowercased().contains("region_not_supported") {
                     throw APIError.region
                 }
                 throw APIError.http(http.statusCode, Self.detailText(text) ?? "")
