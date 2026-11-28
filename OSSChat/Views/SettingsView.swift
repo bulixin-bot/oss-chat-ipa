@@ -50,6 +50,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 22) {
                     connectionSection
                     cloudSection
+                    themeSection
                     appearanceSection
                     languageSection
                     chatSection
@@ -204,6 +205,26 @@ struct SettingsView: View {
         let names = enabled.map { $0.name }.joined(separator: " · ")
         if names.isEmpty { return L10n.t("provider.empty", lang) }
         return L10n.f("settings.cloud.summary", lang, enabled.count, app.cloudEntries.count) + "\n" + names
+    }
+
+    private var themeSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle(L10n.t("settings.theme", lang))
+            VStack(alignment: .leading, spacing: 12) {
+                Picker("", selection: $app.uiTheme) {
+                    Text("Claude").tag(UIThemeStyle.claude)
+                    Text("DeepSeek").tag(UIThemeStyle.deepseek)
+                }
+                .pickerStyle(.segmented)
+
+                Text(L10n.t("settings.theme.hint", lang))
+                    .font(.system(size: 11))
+                    .foregroundColor(Theme.secondaryText)
+                    .lineSpacing(3)
+            }
+            .padding(14)
+            .appCard(cornerRadius: 14)
+        }
     }
 
     private var appearanceSection: some View {

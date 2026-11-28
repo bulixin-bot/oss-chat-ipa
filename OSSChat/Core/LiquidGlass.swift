@@ -14,9 +14,7 @@ struct LiquidGlassBackdrop: View {
                 context.fill(
                     Path { path in path.addRect(rect) },
                     with: .linearGradient(
-                        Gradient(colors: dark
-                            ? [Color(hex: 0x07080C), Color(hex: 0x0C1220), Color(hex: 0x080B12)]
-                            : [Color(hex: 0xF8F9FD), Color(hex: 0xEEF2FF), Color(hex: 0xFAF6FF)]),
+                        Gradient(colors: dark ? Theme.glassDarkBaseColors : Theme.glassBaseColors),
                         startPoint: .zero,
                         endPoint: CGPoint(x: size.width, y: size.height)
                     )
@@ -24,15 +22,9 @@ struct LiquidGlassBackdrop: View {
 
                 context.drawLayer { layer in
                     layer.addFilter(.blur(radius: min(size.width, size.height) * 0.18))
-                    let colors: [Color] = dark
-                        ? [Color(hex: 0x4D6BFE).opacity(0.44),
-                           Color(hex: 0x8B5CF6).opacity(0.34),
-                           Color(hex: 0x22D3EE).opacity(0.24),
-                           Color(hex: 0xF472B6).opacity(0.20)]
-                        : [Color(hex: 0x4D6BFE).opacity(0.26),
-                           Color(hex: 0x8B5CF6).opacity(0.22),
-                           Color(hex: 0x22D3EE).opacity(0.18),
-                           Color(hex: 0xF472B6).opacity(0.16)]
+                    let colors: [Color] = Theme.glassBlobColors.enumerated().map { index, color in
+                        color.opacity(dark ? [0.44, 0.34, 0.24, 0.20][index] : [0.26, 0.22, 0.18, 0.16][index])
+                    }
                     let base = min(size.width, size.height)
                     for index in 0..<4 {
                         let phase = Double(index) * 1.7
@@ -72,7 +64,7 @@ struct LiquidGlassBackdrop: View {
 /// Screen background that switches between the classic colour and the animated glass field.
 struct GlassScreenBackground: View {
     var body: some View {
-        if Theme.glassEnabled {
+        if Theme.glassEnabled && !Theme.isClaude {
             LiquidGlassBackdrop()
         } else {
             Theme.background.ignoresSafeArea()
@@ -86,7 +78,7 @@ private struct AppCardModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        if Theme.glassEnabled {
+        if Theme.glassEnabled && !Theme.isClaude {
             content
                 .background(.ultraThinMaterial, in: shape)
                 .overlay(

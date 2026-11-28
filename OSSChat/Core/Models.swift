@@ -156,6 +156,13 @@ enum InfoType: String, Identifiable {
     }
 }
 
+enum UIThemeStyle: String, CaseIterable, Identifiable, Hashable {
+    case claude
+    case deepseek
+
+    var id: String { rawValue }
+}
+
 enum AppearanceMode: String, CaseIterable, Identifiable, Hashable {
     case system
     case dark

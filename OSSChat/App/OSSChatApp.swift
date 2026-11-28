@@ -10,13 +10,13 @@ struct OSSChatApp: App {
     init() {
         UITextView.appearance().backgroundColor = .clear
         UITableView.appearance().backgroundColor = .clear
-        UISwitch.appearance().onTintColor = UIColor(hex: 0x4D6BFE)
+        UISwitch.appearance().onTintColor = UIColor(hex: Theme.isClaude ? 0xCC785C : 0x4D6BFE)
     }
 
     var body: some Scene {
         WindowGroup {
             ZStack {
-                if app.liquidGlass {
+                if app.liquidGlass && !Theme.isClaude {
                     LiquidGlassBackdrop()
                 } else {
                     Theme.background.ignoresSafeArea()

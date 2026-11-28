@@ -53,6 +53,7 @@ final class AppModel: ObservableObject {
         static let server = "oss.server"
         static let privacyAccepted = "oss.privacyAccepted"
         static let appearance = "oss.appearance"
+        static let uiTheme = "oss.uiTheme"
         static let language = "oss.language"
         static let fontScale = "oss.fontScale"
         static let selectedModel = "oss.selectedModel"
@@ -83,6 +84,9 @@ final class AppModel: ObservableObject {
     @Published var server: String { didSet { defaults.set(server, forKey: Keys.server) } }
     @Published var privacyAccepted: Bool { didSet { defaults.set(privacyAccepted, forKey: Keys.privacyAccepted) } }
     @Published var appearance: AppearanceMode { didSet { defaults.set(appearance.rawValue, forKey: Keys.appearance) } }
+    @Published var uiTheme: UIThemeStyle {
+        didSet { defaults.set(uiTheme.rawValue, forKey: Keys.uiTheme) }
+    }
     @Published var language: InAppLanguage { didSet { defaults.set(language.rawValue, forKey: Keys.language) } }
     @Published var fontScale: Double { didSet { defaults.set(fontScale, forKey: Keys.fontScale) } }
     @Published var selectedModelID: String { didSet { defaults.set(selectedModelID, forKey: Keys.selectedModel) } }
@@ -111,6 +115,7 @@ final class AppModel: ObservableObject {
         server = storedServer.isEmpty ? AppConfig.defaultServer : storedServer
         privacyAccepted = defaults.bool(forKey: Keys.privacyAccepted)
         appearance = AppearanceMode(rawValue: defaults.string(forKey: Keys.appearance) ?? "") ?? .system
+        uiTheme = UIThemeStyle(rawValue: defaults.string(forKey: Keys.uiTheme) ?? "") ?? .claude
         let storedLanguage = defaults.string(forKey: Keys.language)
         language = storedLanguage.flatMap(InAppLanguage.init(rawValue:)) ?? .en
         let scale = defaults.double(forKey: Keys.fontScale)

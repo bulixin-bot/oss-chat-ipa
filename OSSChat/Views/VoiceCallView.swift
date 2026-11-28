@@ -47,9 +47,9 @@ struct VoiceCallView: View {
 
     var body: some View {
         ZStack {
-            Color(red: 0.028, green: 0.031, blue: 0.047).ignoresSafeArea()
+            (Theme.isClaude ? Color(hex: 0xFAF9F5) : Color(red: 0.028, green: 0.031, blue: 0.047)).ignoresSafeArea()
             RadialGradient(
-                colors: [Color(hex: 0x4D6BFE).opacity(0.30), Color(hex: 0x8B5CF6).opacity(0.08), .clear],
+                colors: [Theme.accent.opacity(0.30), Theme.accentPurple.opacity(0.08), .clear],
                 center: UnitPoint(x: 0.5, y: 0.27),
                 startRadius: 10,
                 endRadius: 560
@@ -60,7 +60,7 @@ struct VoiceCallView: View {
                 Text(tr("语音通话", "VOICE CALL"))
                     .font(.system(size: 11, weight: .bold))
                     .kerning(2.2)
-                    .foregroundColor(Color(hex: 0x7E8496))
+                    .foregroundColor(Theme.tertiaryText)
 
                 Spacer(minLength: 18)
 
@@ -69,18 +69,18 @@ struct VoiceCallView: View {
 
                 Text(statusText)
                     .font(.system(size: 20, weight: .bold))
-                    .foregroundColor(Color(hex: 0xF1F2F6))
+                    .foregroundColor(Theme.primaryText)
                     .multilineTextAlignment(.center)
                     .padding(.top, 6)
 
                 Text(timerText)
                     .font(.system(size: 12, weight: .regular).monospacedDigit())
-                    .foregroundColor(Color(hex: 0x7D8394))
+                    .foregroundColor(Theme.secondaryText)
                     .padding(.top, 5)
 
                 Text(transcript)
                     .font(.system(size: 14))
-                    .foregroundColor(Color(hex: 0xB9BECC))
+                    .foregroundColor(Theme.secondaryText)
                     .multilineTextAlignment(.center)
                     .lineSpacing(5)
                     .lineLimit(5)
@@ -122,7 +122,7 @@ struct VoiceCallView: View {
 
                 Text(tr("点按圆球可打断 AI 或重新聆听", "Tap the orb to interrupt or restart listening"))
                     .font(.system(size: 10))
-                    .foregroundColor(Color(hex: 0x6F7587))
+                    .foregroundColor(Theme.tertiaryText)
                     .padding(.top, 16)
                     .padding(.bottom, 10)
             }
@@ -130,7 +130,7 @@ struct VoiceCallView: View {
             .padding(.top, 16)
             .padding(.bottom, 10)
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(Theme.isClaude ? .light : .dark)
         .onAppear(perform: startCall)
         .onDisappear(perform: cleanup)
     }
@@ -142,7 +142,7 @@ struct VoiceCallView: View {
                 ForEach(0..<3, id: \.self) { i in
                     let phase = (time / 2.6 + Double(i) / 3.0).truncatingRemainder(dividingBy: 1)
                     Circle()
-                        .stroke(Color(hex: 0x7C8BFF).opacity(0.45 * (1 - phase)), lineWidth: 1.2)
+                        .stroke(Theme.accent.opacity(0.45 * (1 - phase)), lineWidth: 1.2)
                         .frame(width: 162, height: 162)
                         .scaleEffect(1 + CGFloat(phase) * 0.72)
                 }
@@ -150,7 +150,7 @@ struct VoiceCallView: View {
                 Circle()
                     .fill(
                         RadialGradient(
-                            colors: [Color(hex: 0x4D6BFE).opacity(0.34), .clear],
+                            colors: [Theme.accent.opacity(0.34), .clear],
                             center: .center,
                             startRadius: 20,
                             endRadius: 138
@@ -163,7 +163,7 @@ struct VoiceCallView: View {
                     .frame(width: 112, height: 112)
                     .overlay(Circle().stroke(Color.white.opacity(0.35), lineWidth: 1))
                     .scaleEffect(1 + CGFloat(level) * 0.045)
-                    .shadow(color: Color(hex: 0x4D6BFE).opacity(0.55), radius: 22, x: 0, y: 8)
+                    .shadow(color: Theme.accent.opacity(0.55), radius: 22, x: 0, y: 8)
 
                 Image(systemName: "sparkles")
                     .font(.system(size: 38, weight: .semibold))
@@ -195,21 +195,23 @@ struct VoiceCallView: View {
             VStack(spacing: 8) {
                 ZStack {
                     Circle()
-                        .fill(active ? Color(hex: 0x2A3160) : Color(hex: 0x1B1D28))
+                        .fill(active
+                              ? (Theme.isClaude ? Color(hex: 0xF0E4DC) : Color(hex: 0x2A3160))
+                              : (Theme.isClaude ? Color(hex: 0xEFE9DE) : Color(hex: 0x1B1D28)))
                         .frame(width: 62, height: 62)
                         .overlay(
                             Circle().stroke(
-                                active ? Color(hex: 0x7787FF).opacity(0.9) : Color.white.opacity(0.18),
+                                active ? Theme.accent.opacity(0.9) : Theme.border.opacity(0.8),
                                 lineWidth: 1
                             )
                         )
                     Image(systemName: icon)
                         .font(.system(size: 22, weight: .medium))
-                        .foregroundColor(active ? Color(hex: 0xDDE1FF) : Color(hex: 0xE9EAF0))
+                        .foregroundColor(active ? Theme.accent : Theme.primaryText)
                 }
                 Text(label)
                     .font(.system(size: 10))
-                    .foregroundColor(Color(hex: 0x8A90A0))
+                    .foregroundColor(Theme.secondaryText)
             }
         }
         .buttonStyle(.plain)
