@@ -134,7 +134,9 @@ struct ChatView: View {
                                     message: message,
                                     streaming: streaming && message.id == streamingMessageID,
                                     fontScale: app.fontScale,
-                                    language: lang
+                                    language: lang,
+                                    canRegenerate: canRegenerate(message),
+                                    onRegenerate: { regenerate(message) }
                                 )
                                 .id(message.id)
                             }
@@ -309,6 +311,22 @@ struct ChatView: View {
                 proxy.scrollTo("chat-bottom", anchor: .bottom)
             }
         }
+    }
+
+    private func canRegenerate(_ message: ChatMessage) -> Bool {
+        !streaming && message.isAssistant && messages.last?.id == message.id
+    }
+
+    private func regenerate(_ message: ChatMessage) {
+        guard !streaming else { return }
+        guard let assistantIndex = messages.firstIndex(where: { $0.id == message.id }) else { return }
+        guard let userIndex = messages[..<assistantIndex].lastIndex(where: { $0.isUser }) else { return }
+        let prompt = messages[userIndex].content.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !prompt.isEmpty else { return }
+        SpeechReader.shared.stop()
+        messages.removeSubrange(userIndex...)
+        persist()
+        send(text: prompt)
     }
 
     private func send(text raw: String) {

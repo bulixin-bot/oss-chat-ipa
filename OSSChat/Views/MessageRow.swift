@@ -6,15 +6,24 @@ struct MessageRow: View {
     let streaming: Bool
     let fontScale: Double
     let language: InAppLanguage
+    let canRegenerate: Bool
+    let onRegenerate: () -> Void
 
     @State private var reasoningExpanded = false
     @State private var copied = false
 
-    init(message: ChatMessage, streaming: Bool, fontScale: Double, language: InAppLanguage) {
+    init(message: ChatMessage,
+         streaming: Bool,
+         fontScale: Double,
+         language: InAppLanguage,
+         canRegenerate: Bool = false,
+         onRegenerate: @escaping () -> Void = {}) {
         self.message = message
         self.streaming = streaming
         self.fontScale = fontScale
         self.language = language
+        self.canRegenerate = canRegenerate
+        self.onRegenerate = onRegenerate
     }
 
     var body: some View {
@@ -62,29 +71,52 @@ struct MessageRow: View {
                     MarkdownText(text: message.content, fontScale: fontScale)
                 }
 
-                if !message.content.isEmpty {
-                    HStack(spacing: 12) {
-                        Button {
+                if !message.content.isEmpty && !streaming {
+                    HStack(spacing: 6) {
+                        actionButton(
+                            icon: copied ? "checkmark" : "doc.on.doc",
+                            label: copied ? L10n.t("common.copied", language) : L10n.t("common.copy", language)
+                        ) {
                             UIPasteboard.general.string = message.content
                             copied = true
                             DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { copied = false }
-                        } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: copied ? "checkmark" : "doc.on.doc")
-                                    .font(.system(size: 10, weight: .medium))
-                                Text(copied ? L10n.t("common.copied", language) : L10n.t("common.copy", language))
-                                    .font(.system(size: 10))
-                            }
-                            .foregroundColor(Theme.tertiaryText)
                         }
-                        .buttonStyle(.plain)
+
+                        if canRegenerate {
+                            actionButton(
+                                icon: "arrow.clockwise",
+                                label: L10n.t("chat.regenerate", language),
+                                action: onRegenerate
+                            )
+                        }
+
+                        actionButton(
+                            icon: "speaker.wave.2",
+                            label: L10n.t("voice.speak", language)
+                        ) {
+                            SpeechReader.shared.speak(message.content, language: language)
+                        }
                     }
-                    .padding(.top, 1)
+                    .padding(.top, 2)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.bottom, 2)
         }
+    }
+
+    private func actionButton(icon: String,
+                              label: String,
+                              action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .regular))
+                .foregroundColor(Theme.tertiaryText)
+                .frame(width: 32, height: 30)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 
     private var reasoningView: some View {
