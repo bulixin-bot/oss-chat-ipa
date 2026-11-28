@@ -365,7 +365,42 @@ struct ChatView: View {
         currentJobID = nil
         persist()
 
+        if app.isImageModel(entry) {
+            if let index = messages.firstIndex(where: { $0.id == assistantID }) {
+                messages[index].content = lang == .en ? "Generating image…" : "正在生成图片…"
+            }
+            startImageRequest(entry: entry, prompt: text, assistantID: assistantID)
+            return
+        }
+
         startRequest(entry: entry, history: messages, assistantID: assistantID)
+    }
+
+    private func startImageRequest(entry: ModelEntry, prompt: String, assistantID: UUID) {
+        let server = app.server
+        let token = app.token
+        streamTask = Task { @MainActor in
+            do {
+                let data = try await APIClient.shared.generateImage(
+                    server: server, token: token, model: entry.modelID, prompt: prompt
+                )
+                guard !Task.isCancelled else { return }
+                let path = try GeneratedImageStore.save(data)
+                guard let index = messages.firstIndex(where: { $0.id == assistantID }) else {
+                    resetStreamingState()
+                    return
+                }
+                messages[index].imagePath = path
+                messages[index].content = lang == .en ? "Image generated" : "图片生成完成"
+                resetStreamingState()
+                persist()
+            } catch is CancellationError {
+                return
+            } catch {
+                guard !Task.isCancelled else { return }
+                fail(assistantID: assistantID, message: app.friendly(error))
+            }
+        }
     }
 
     private func startRequest(entry: ModelEntry, history: [ChatMessage], assistantID: UUID) {
@@ -487,9 +522,15 @@ struct ChatView: View {
         }
         if let assistantID = streamingMessageID,
            let index = messages.firstIndex(where: { $0.id == assistantID }),
+           (messages[index].imagePath ?? "").isEmpty,
            messages[index].content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
            messages[index].reasoning.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             messages[index].content = L10n.t("chat.stopped", lang)
+        } else if let assistantID = streamingMessageID,
+                  let index = messages.firstIndex(where: { $0.id == assistantID }),
+                  (messages[index].imagePath ?? "").isEmpty,
+                  messages[index].content.contains("生成图片") || messages[index].content.contains("Generating image") {
+            messages[index].content = lang == .en ? "Image generation stopped" : "已停止生成图片"
         }
         resetStreamingState()
         persist()

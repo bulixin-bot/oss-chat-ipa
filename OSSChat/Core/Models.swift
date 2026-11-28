@@ -67,18 +67,35 @@ struct ChatModel: Identifiable, Hashable, Codable {
     }
 }
 
+enum ImageModels {
+    static let providerID = "cloud-image"
+    static let ids = [
+        "gpt-image-1",
+        "gpt-image-1.5",
+        "gpt-image-2",
+        "gpt-image-2.5-flare",
+        "gpt-image-2.5-sunburst",
+        "gpt-image-2.6-flare",
+        "gpt-image-2.6-sunburst",
+    ]
+    static func isImage(_ id: String) -> Bool { id.hasPrefix("gpt-image-") }
+}
+
 struct ChatMessage: Identifiable, Codable, Equatable {
     var id: UUID
     var role: String
     var content: String
     var reasoning: String
+    var imagePath: String?
     var createdAt: Date
 
-    init(id: UUID = UUID(), role: String, content: String, reasoning: String = "", createdAt: Date = Date()) {
+    init(id: UUID = UUID(), role: String, content: String, reasoning: String = "",
+         imagePath: String? = nil, createdAt: Date = Date()) {
         self.id = id
         self.role = role
         self.content = content
         self.reasoning = reasoning
+        self.imagePath = imagePath
         self.createdAt = createdAt
     }
 
@@ -413,6 +430,18 @@ struct CloudProvider: Identifiable, Codable, Hashable {
                 builtin: true,
                 enabled: true,
                 note: "走服务器代理 · 内置通道",
+                fixedModels: true,
+                streaming: false
+            ),
+            CloudProvider(
+                id: ImageModels.providerID,
+                name: "云端生图",
+                baseURL: "https://siliconnel.top/oss-api",
+                apiKey: "",
+                models: ImageModels.ids,
+                builtin: true,
+                enabled: true,
+                note: "服务端代理 · GPT Image",
                 fixedModels: true,
                 streaming: false
             ),

@@ -67,11 +67,13 @@ struct MessageRow: View {
                 if message.content.isEmpty && streaming {
                     TypingIndicator(text: L10n.t("chat.thinking.empty", language))
                         .padding(.top, 3)
+                } else if let imagePath = message.imagePath, !imagePath.isEmpty {
+                    GeneratedImageView(path: imagePath)
                 } else if !message.content.isEmpty {
                     MarkdownText(text: message.content, fontScale: fontScale)
                 }
 
-                if !message.content.isEmpty && !streaming {
+                if !message.content.isEmpty && !streaming && (message.imagePath ?? "").isEmpty {
                     HStack(spacing: 6) {
                         actionButton(
                             icon: copied ? "checkmark" : "doc.on.doc",
@@ -149,5 +151,51 @@ struct MessageRow: View {
                 .stroke(Theme.border.opacity(0.85), lineWidth: 0.8)
         )
         .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+    }
+}
+
+
+private struct GeneratedImageView: View {
+    let path: String
+
+    var body: some View {
+        Group {
+            if path.hasPrefix("http://") || path.hasPrefix("https://") {
+                AsyncImage(url: URL(string: path)) { phase in
+                    if let image = phase.image {
+                        image.resizable().scaledToFit()
+                    } else if phase.error != nil {
+                        imageHint("图片加载失败")
+                    } else {
+                        ProgressView().padding(24)
+                    }
+                }
+            } else if let image = UIImage(contentsOfFile: filePath) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+            } else {
+                imageHint("图片文件不存在")
+            }
+        }
+        .frame(maxWidth: 330)
+        .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 13, style: .continuous)
+                .stroke(Theme.border.opacity(0.8), lineWidth: 0.8)
+        )
+        .padding(.top, 2)
+    }
+
+    private var filePath: String {
+        if path.hasPrefix("file://"), let url = URL(string: path) { return url.path }
+        return path
+    }
+
+    private func imageHint(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 12))
+            .foregroundColor(Theme.secondaryText)
+            .padding(18)
     }
 }

@@ -139,6 +139,38 @@ final class APIClient {
         return String(data: data, encoding: .utf8) ?? ""
     }
 
+    /// 云端生图：走登录后的网关，返回图片数据。API Key 不进入客户端。
+    func generateImage(server: String, token: String, model: String, prompt: String,
+                       size: String = "1024x1024") async throws -> Data {
+        let body: [String: Any] = [
+            "model": model,
+            "prompt": prompt,
+            "n": 1,
+            "size": size,
+            "response_format": "b64_json",
+        ]
+        let data = try await request(server: server, path: "/api/images/generations",
+                                     method: "POST", token: token, body: body, timeout: 240)
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let rows = root["data"] as? [[String: Any]],
+              let first = rows.first else {
+            throw APIError.decoding("生图响应格式错误")
+        }
+        if let b64 = first["b64_json"] as? String,
+           let image = Data(base64Encoded: b64) {
+            return image
+        }
+        if let raw = first["url"] as? String, let url = URL(string: raw) {
+            let (image, response) = try await session.data(from: url)
+            guard let http = response as? HTTPURLResponse,
+                  (200..<300).contains(http.statusCode), !image.isEmpty else {
+                throw APIError.transport("下载生成图片失败")
+            }
+            return image
+        }
+        throw APIError.decoding("生图响应没有图片数据")
+    }
+
     // MARK: - OpenAI-compatible cloud providers
 
     func fetchExternalModels(provider: CloudProvider) async throws -> [String] {

@@ -145,6 +145,28 @@ final class AppModel: ObservableObject {
         instructions = defaults.string(forKey: Keys.instructions) ?? ""
         replyStyle = ReplyStyle(rawValue: defaults.integer(forKey: Keys.replyStyle)) ?? .balanced
         liquidGlass = defaults.object(forKey: Keys.liquidGlass) == nil ? true : defaults.bool(forKey: Keys.liquidGlass)
+        ensureCloudImageProvider()
+    }
+
+    /// 老版本已经落盘了 provider 列表，升级后补上云端生图分组；用户删掉后不反复加回。
+    private func ensureCloudImageProvider() {
+        if providers.contains(where: { $0.id == ImageModels.providerID }) { return }
+        providers.append(CloudProvider(
+            id: ImageModels.providerID,
+            name: "云端生图",
+            baseURL: "https://siliconnel.top/oss-api",
+            apiKey: "",
+            models: ImageModels.ids,
+            builtin: true,
+            enabled: true,
+            note: "服务端代理 · GPT Image",
+            fixedModels: true,
+            streaming: false
+        ))
+    }
+
+    func isImageModel(_ entry: ModelEntry) -> Bool {
+        entry.providerID == ImageModels.providerID || ImageModels.isImage(entry.modelID)
     }
 
     var isLoggedIn: Bool { !token.isEmpty }
