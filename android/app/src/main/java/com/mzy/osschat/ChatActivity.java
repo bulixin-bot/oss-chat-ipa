@@ -12,6 +12,7 @@ import android.graphics.Color;
 import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Build;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
@@ -667,14 +668,31 @@ public class ChatActivity extends Activity {
     }
 
     private void pickImages() {
-        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-        intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType("image/*");
-        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        Intent intent;
+        if (Build.VERSION.SDK_INT >= 33) {
+            // 系统相册选择器，避免落到 MIUI 的“安全访问”文件管理器
+            intent = new Intent(MediaStore.ACTION_PICK_IMAGES);
+            intent.setType("image/*");
+            intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+            intent.putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, 10);
+        } else {
+            intent = new Intent(Intent.ACTION_GET_CONTENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("image/*");
+            intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        }
         try {
             startActivityForResult(intent, REQ_PICK_IMAGES);
-        } catch (Exception e) {
-            Toast.makeText(this, "无法打开相册：" + e.getMessage(), Toast.LENGTH_SHORT).show();
+        } catch (Exception first) {
+            Intent fallback = new Intent(Intent.ACTION_GET_CONTENT);
+            fallback.addCategory(Intent.CATEGORY_OPENABLE);
+            fallback.setType("image/*");
+            fallback.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+            try {
+                startActivityForResult(fallback, REQ_PICK_IMAGES);
+            } catch (Exception e) {
+                Toast.makeText(this, "无法打开相册：" + e.getMessage(), Toast.LENGTH_SHORT).show();
+            }
         }
     }
 

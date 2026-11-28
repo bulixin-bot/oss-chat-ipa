@@ -10,8 +10,8 @@ android {
         applicationId "com.mzy.osschat"
         minSdk 26
         targetSdk 35
-        versionCode 41
-        versionName "1.9.23"
+        versionCode 42
+        versionName "1.9.24"
     }
 
     buildTypes {
