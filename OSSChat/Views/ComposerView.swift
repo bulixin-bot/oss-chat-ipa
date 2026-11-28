@@ -88,7 +88,7 @@ struct ComposerView: View {
                             .padding(.vertical, 11)
                             .allowsHitTesting(false)
                     }
-                    TextEditor(text: $text)
+                    editor
                         .font(.system(size: 14))
                         .foregroundColor(Theme.primaryText)
                         .frame(height: editorHeight)
@@ -124,6 +124,19 @@ struct ComposerView: View {
         .appCard(cornerRadius: 17)
         .padding(.horizontal, 12)
         .padding(.bottom, 8)
+    }
+
+    @ViewBuilder
+    private var editor: some View {
+        if #available(iOS 16.0, *) {
+            TextEditor(text: $text)
+                .scrollContentBackground(.hidden)
+        } else {
+            TextEditor(text: $text)
+                .onAppear {
+                    UITextView.appearance().backgroundColor = .clear
+                }
+        }
     }
 
     private func toggleChip(title: String, icon: String, active: Bool, action: @escaping () -> Void) -> some View {
