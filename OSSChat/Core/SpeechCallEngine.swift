@@ -22,6 +22,7 @@ final class SpeechCallEngine: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private var isSpeaking = false
     private var started = false
     private var muted = false
+    private var speakerEnabled = true
     private var finalSent = false
     private var lastLevelTick: CFAbsoluteTime = 0
 
@@ -76,9 +77,11 @@ final class SpeechCallEngine: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     private func configureSession() {
         do {
-            try audioSession.setCategory(.playAndRecord, mode: .voiceChat,
-                                         options: [.defaultToSpeaker, .allowBluetooth, .duckOthers])
+            var options: AVAudioSession.CategoryOptions = [.allowBluetooth, .duckOthers]
+            if speakerEnabled { options.insert(.defaultToSpeaker) }
+            try audioSession.setCategory(.playAndRecord, mode: .voiceChat, options: options)
             try audioSession.setActive(true, options: [])
+            try audioSession.overrideOutputAudioPort(speakerEnabled ? .speaker : .none)
         } catch {
             // 识别和播报仍会尝试使用系统当前音频会话。
         }
@@ -175,14 +178,8 @@ final class SpeechCallEngine: NSObject, ObservableObject, AVSpeechSynthesizerDel
     }
 
     func setSpeaker(_ enabled: Bool) {
-        do {
-            try audioSession.setCategory(.playAndRecord, mode: .voiceChat,
-                                         options: [.defaultToSpeaker, .allowBluetooth, .duckOthers])
-            try audioSession.setActive(true, options: [])
-            try audioSession.overrideOutputAudioPort(enabled ? .speaker : .none)
-        } catch {
-            // 某些设备/模拟器不支持切换输出，保持系统默认。
-        }
+        speakerEnabled = enabled
+        configureSession()
     }
 
     func speak(_ text: String, language: InAppLanguage) {
