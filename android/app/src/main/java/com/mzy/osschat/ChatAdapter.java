@@ -1,11 +1,16 @@
 package com.mzy.osschat;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -16,6 +21,16 @@ import java.util.List;
 public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.VH> {
     private final List<Msg> data = new ArrayList<>();
     private Runnable onImageLoaded;
+    private OnMessageActionListener actionListener;
+
+    public interface OnMessageActionListener {
+        void onRegenerate(int position);
+        void onSpeak(String text);
+    }
+
+    public void setOnMessageActionListener(OnMessageActionListener listener) {
+        this.actionListener = listener;
+    }
 
     public void setOnImageLoaded(Runnable listener) {
         this.onImageLoaded = listener;
@@ -82,6 +97,35 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.VH> {
                     ? h.itemView.getContext().getString(R.string.ui_empty)
                     : cleanMarkdown(m.content));
         }
+        boolean showActions = !typing && !m.streaming
+                && m.content != null && !m.content.trim().isEmpty();
+        h.actions.setVisibility(showActions ? View.VISIBLE : View.GONE);
+        boolean latest = position == data.size() - 1;
+        h.regenerate.setVisibility(latest ? View.VISIBLE : View.GONE);
+        if (showActions) {
+            h.copy.setOnClickListener(v -> {
+                String text = m.content == null ? "" : m.content;
+                ClipboardManager cm = (ClipboardManager) v.getContext()
+                        .getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null) {
+                    cm.setPrimaryClip(ClipData.newPlainText("OSS Chat", text));
+                    Toast.makeText(v.getContext(), R.string.ui_copied, Toast.LENGTH_SHORT).show();
+                }
+            });
+            h.regenerate.setOnClickListener(v -> {
+                int positionNow = h.getBindingAdapterPosition();
+                if (positionNow != RecyclerView.NO_POSITION && actionListener != null) {
+                    actionListener.onRegenerate(positionNow);
+                }
+            });
+            h.speak.setOnClickListener(v -> {
+                String text = m.content == null ? "" : m.content;
+                if (!text.trim().isEmpty() && actionListener != null) {
+                    actionListener.onSpeak(text);
+                }
+            });
+        }
+
         String imageUrl = m.imageUrl == null ? "" : m.imageUrl.trim();
         if (imageUrl.isEmpty()) {
             h.image.setTag(null);
@@ -124,6 +168,10 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.VH> {
         TextView reasonHeader;
         TextView reasoning;
         TypingDotsView typingDots;
+        LinearLayout actions;
+        ImageButton copy;
+        ImageButton regenerate;
+        ImageButton speak;
 
         VH(View v, int type) {
             super(v);
@@ -138,6 +186,10 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.VH> {
                 typingDots = v.findViewById(R.id.typingDots);
                 reasonHeader = v.findViewById(R.id.tvReasoningHeader);
                 reasoning = v.findViewById(R.id.tvReasoning);
+                actions = v.findViewById(R.id.aiActions);
+                copy = v.findViewById(R.id.btnCopy);
+                regenerate = v.findViewById(R.id.btnRegenerate);
+                speak = v.findViewById(R.id.btnSpeak);
             }
         }
     }

@@ -33,6 +33,8 @@ public class VoiceReader {
     private boolean enabled;
     private boolean initializing;
     private boolean onlineMode;
+    private boolean forcePreview;
+    private boolean pendingPreview;
     private String pending;
     private String lastText = "";
 
@@ -61,10 +63,20 @@ public class VoiceReader {
     }
 
     public void speak(String text) {
+        speakInternal(text, false);
+    }
+
+    /** 单条消息点“朗读”：不要求全局自动播报开关已打开。 */
+    public void speakPreview(String text) {
+        speakInternal(text, true);
+    }
+
+    private void speakInternal(String text, boolean preview) {
         String clean = clean(text);
         if (clean.isEmpty()) return;
         main.post(() -> {
-            if (!enabled) return;
+            if (!enabled && !preview) return;
+            if (preview) forcePreview = true;
             lastText = clean;
             if (onlineMode) {
                 speakOnline(clean);
@@ -72,14 +84,18 @@ public class VoiceReader {
             }
             if (ready && tts != null) {
                 speakSystem(clean);
+                forcePreview = false;
                 return;
             }
             pending = clean;
+            pendingPreview = preview;
             if (!initializing) initSystem();
         });
     }
 
     public void stop() {
+        forcePreview = false;
+        pendingPreview = false;
         if (tts != null) {
             try { tts.stop(); } catch (Exception ignored) {}
         }
@@ -153,10 +169,13 @@ public class VoiceReader {
         initializing = false;
         ready = true;
         onlineMode = false;
-        if (pending != null && !pending.isEmpty() && enabled) {
+        if (pending != null && !pending.isEmpty() && (enabled || pendingPreview)) {
             String p = pending;
+            boolean preview = pendingPreview;
             pending = null;
+            pendingPreview = false;
             speakSystem(p);
+            if (preview) forcePreview = false;
         }
     }
 
@@ -206,9 +225,10 @@ public class VoiceReader {
         onlineMode = true;
         ready = false;
         initializing = false;
-        if (pending != null && !pending.isEmpty() && enabled) {
+        if (pending != null && !pending.isEmpty() && (enabled || pendingPreview)) {
             String p = pending;
             pending = null;
+            pendingPreview = false;
             speakOnline(p);
         }
     }
@@ -242,7 +262,7 @@ public class VoiceReader {
 
     private void onSystemTtsError() {
         main.post(() -> {
-            if (!enabled || onlineMode) return;
+            if ((!enabled && !forcePreview) || onlineMode) return;
             String text = lastText;
             switchToOnline();
             if (!text.isEmpty()) speakOnline(text);
@@ -260,7 +280,8 @@ public class VoiceReader {
     }
 
     private void playNextOnline() {
-        if (!enabled || !onlineMode || onlineQueue.isEmpty() || player != null) return;
+        if (onlineMode && onlineQueue.isEmpty() && player == null) forcePreview = false;
+        if ((!enabled && !forcePreview) || !onlineMode || onlineQueue.isEmpty() || player != null) return;
         final String chunk = onlineQueue.remove(0);
         final int generation = onlineGeneration;
         String url = Api.absoluteUrl(Prefs.server(context),
@@ -278,7 +299,7 @@ public class VoiceReader {
             if (token != null && !token.isEmpty()) headers.put("Authorization", "Bearer " + token);
             mp.setDataSource(context, Uri.parse(url), headers);
             mp.setOnPreparedListener(p -> {
-                if (generation != onlineGeneration || !enabled) {
+                if (generation != onlineGeneration || (!enabled && !forcePreview)) {
                     releasePlayer(mp);
                     return;
                 }
@@ -306,6 +327,7 @@ public class VoiceReader {
 
     private void onlineError() {
         onlineQueue.clear();
+        forcePreview = false;
         if (!onlineErrorToastShown) {
             onlineErrorToastShown = true;
             main.post(() -> Toast.makeText(context,

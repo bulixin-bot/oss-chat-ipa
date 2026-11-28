@@ -93,6 +93,51 @@
             android:textSize="15sp"
             android:lineSpacingExtra="4dp" />
 
+        <LinearLayout
+            android:id="@+id/aiActions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:visibility="gone">
+
+            <ImageButton
+                android:id="@+id/btnCopy"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/ui_copy"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_copy"
+                android:tint="#8A8F98" />
+
+            <ImageButton
+                android:id="@+id/btnRegenerate"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="14dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/ui_regenerate"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_regenerate"
+                android:tint="#8A8F98" />
+
+            <ImageButton
+                android:id="@+id/btnSpeak"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginStart="14dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/ui_voice_play"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_speaker"
+                android:tint="#8A8F98" />
+        </LinearLayout>
+
         <ImageView
             android:id="@+id/ivAiImage"
             android:layout_width="match_parent"

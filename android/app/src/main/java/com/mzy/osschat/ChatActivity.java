@@ -276,6 +276,16 @@ public class ChatActivity extends Activity {
             }
         });
 
+        adapter.setOnMessageActionListener(new ChatAdapter.OnMessageActionListener() {
+            @Override public void onRegenerate(int position) {
+                regenerateFrom(position);
+            }
+
+            @Override public void onSpeak(String text) {
+                if (voiceReader != null) voiceReader.speakPreview(text);
+            }
+        });
+
         cbDeepThink.setChecked(Prefs.deepThink(this));
         cbWebSearch.setChecked(Prefs.webSearch(this));
         cbDeepThink.setOnCheckedChangeListener((v, checked) -> {
@@ -2037,6 +2047,42 @@ public class ChatActivity extends Activity {
             return "你應遵守相關法律法規和公序良俗。對政治敏感、色情低俗、暴力恐怖、違法犯罪、自傷自殘、危害未成年人等違規請求，不展開、不解釋、不提供任何幫助，只回覆：對不起，暫時無法回覆您的評論。";
         }
         return "你应遵守中华人民共和国法律法规和公序良俗。对政治敏感、色情低俗、暴力恐怖、违法犯罪、自伤自残、危害未成年人等违规请求，不展开、不解释、不提供任何帮助，只回复：对不起，暂时无法回复您的评论。";
+    }
+
+    private void regenerateFrom(int position) {
+        if (streaming) {
+            Toast.makeText(this, "正在生成，请稍后", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (adapter == null) return;
+        List<Msg> data = adapter.data();
+        if (data.isEmpty()) return;
+        int start = Math.min(position, data.size() - 1);
+        int userPos = -1;
+        for (int i = start; i >= 0; i--) {
+            if ("user".equals(data.get(i).role)) {
+                userPos = i;
+                break;
+            }
+        }
+        if (userPos < 0) return;
+        Msg user = data.get(userPos);
+        String prompt = user.content == null ? "" : user.content.trim();
+        if (prompt.isEmpty()) return;
+        if (prompt.contains("📎 已上传：")
+                || prompt.equals("请查看我上传的图片并回答。")
+                || prompt.equals("请阅读并总结我上传的文件。")) {
+            Toast.makeText(this, "含附件的消息暂不支持重新生成", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (voiceReader != null) voiceReader.stop();
+        while (data.size() > userPos) data.remove(data.size() - 1);
+        adapter.notifyDataSetChanged();
+        attachments.clear();
+        refreshAttachmentChips();
+        etInput.setText(prompt);
+        etInput.setSelection(prompt.length());
+        sendMessage();
     }
 
     private void sendMessage() {
