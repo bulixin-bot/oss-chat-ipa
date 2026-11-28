@@ -90,7 +90,6 @@ struct LoginView: View {
                 }
             }
         }
-        .onTapGesture { dismissKeyboard() }
         .sheet(isPresented: $showConsent) {
             ConsentView()
                 .environmentObject(app)
