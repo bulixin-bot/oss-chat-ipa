@@ -42,6 +42,18 @@ struct ChatModel: Identifiable, Hashable, Codable {
         case "gemini-3.6-flash": return "Gemini 3.6 Flash"
         case "gemini-3.5-flash": return "Gemini 3.5 Flash"
         case "gemini-3.1-flash-lite": return "Gemini 3.1 Flash Lite"
+        case "codex-auto-review": return "Codex Auto Review"
+        case "gpt-5.2": return "GPT-5.2"
+        case "gpt-5.3-codex-spark": return "GPT-5.3 Codex Spark"
+        case "gpt-5.4": return "GPT-5.4"
+        case "gpt-5.4-mini": return "GPT-5.4 Mini"
+        case "gpt-5.6-luna": return "GPT-5.6 Luna"
+        case "gpt-5.6-sol": return "GPT-5.6 Sol"
+        case "gpt-5.6-terra": return "GPT-5.6 Terra"
+        case "gpt-6-astra": return "GPT-6 Astra"
+        case "gpt-6-luna": return "GPT-6 Luna"
+        case "gpt-6-sol": return "GPT-6 Sol"
+        case "gpt-4o-audio-preview": return "GPT-4o Audio"
         default:
             return id.replacingOccurrences(of: "-", with: " ")
         }
