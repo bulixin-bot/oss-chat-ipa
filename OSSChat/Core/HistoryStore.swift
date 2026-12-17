@@ -55,6 +55,10 @@ final class HistoryStore: ObservableObject {
         save()
     }
 
+    func contains(_ id: UUID) -> Bool {
+        conversations.contains { $0.id == id }
+    }
+
     func delete(_ id: UUID) {
         conversations.removeAll { $0.id == id }
         save()

@@ -272,15 +272,40 @@ final class APIClient {
             return
         }
 
+        var sawPayload = false
+        var rawError = ""
+        var pendingContent = ""
+        var pendingReasoning = ""
+        var lastEmit = Date.distantPast
+
         for try await line in bytes.lines {
             if Task.isCancelled { throw CancellationError() }
             let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard trimmed.hasPrefix("data:") else { continue }
-            let dataText = String(trimmed.dropFirst(5)).trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmed.isEmpty || trimmed.hasPrefix(":") { continue }
+            if trimmed.hasPrefix("event:") || trimmed.hasPrefix("id:") || trimmed.hasPrefix("retry:") { continue }
+            let dataText: String
+            if trimmed.hasPrefix("data:") {
+                dataText = String(trimmed.dropFirst(5)).trimmingCharacters(in: .whitespacesAndNewlines)
+            } else if trimmed.hasPrefix("{") {
+                // 兼容 NDJSON：没有 data: 前缀、一行一个 JSON。
+                dataText = trimmed
+            } else {
+                if rawError.count < 400 { rawError += line + "\n" }
+                continue
+            }
             if dataText.isEmpty { continue }
-            if dataText == "[DONE]" { return }
+            if dataText == "[DONE]" {
+                if !pendingContent.isEmpty || !pendingReasoning.isEmpty {
+                    let c = pendingContent, r = pendingReasoning
+                    pendingContent = ""
+                    pendingReasoning = ""
+                    await onDelta(c, r)
+                }
+                return
+            }
             guard let data = dataText.data(using: .utf8),
                   let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                if dataText.hasPrefix("{"), rawError.count < 400 { rawError += line + "\n" }
                 continue
             }
             if let error = object["error"] {
@@ -292,27 +317,46 @@ final class APIClient {
             if let message = Self.messageText(object) {
                 throw APIError.transport(message)
             }
-            guard let choices = object["choices"] as? [Any], let first = choices.first as? [String: Any] else {
-                continue
+            var content = ""
+            var reasoning = ""
+            if let choices = object["choices"] as? [Any], let first = choices.first as? [String: Any] {
+                if let delta = first["delta"] as? [String: Any] {
+                    content += Self.extractContent(delta["content"])
+                    let r = Self.extractContent(delta["reasoning_content"])
+                    reasoning += r.isEmpty ? Self.extractContent(delta["reasoning"]) : r
+                }
+                if let message = first["message"] as? [String: Any] {
+                    content += Self.extractContent(message["content"])
+                    let r = Self.extractContent(message["reasoning_content"])
+                    reasoning += r.isEmpty ? Self.extractContent(message["reasoning"]) : r
+                }
+            } else if let rootMessage = object["message"] as? [String: Any] {
+                content += Self.extractContent(rootMessage["content"])
+                let r = Self.extractContent(rootMessage["reasoning_content"])
+                reasoning += r.isEmpty ? Self.extractContent(rootMessage["reasoning"]) : r
             }
-            if let delta = first["delta"] as? [String: Any] {
-                let content = Self.extractContent(delta["content"])
-                let reasoning = Self.extractContent(delta["reasoning_content"]).isEmpty
-                    ? Self.extractContent(delta["reasoning"])
-                    : Self.extractContent(delta["reasoning_content"])
-                if !content.isEmpty || !reasoning.isEmpty {
-                    await onDelta(content, reasoning)
+            sawPayload = true
+            if !content.isEmpty || !reasoning.isEmpty {
+                pendingContent += content
+                pendingReasoning += reasoning
+                let now = Date()
+                if now.timeIntervalSince(lastEmit) >= 0.06 {
+                    let c = pendingContent, r = pendingReasoning
+                    pendingContent = ""
+                    pendingReasoning = ""
+                    lastEmit = now
+                    await onDelta(c, r)
                 }
             }
-            if let message = first["message"] as? [String: Any] {
-                let content = Self.extractContent(message["content"])
-                let reasoning = Self.extractContent(message["reasoning_content"]).isEmpty
-                    ? Self.extractContent(message["reasoning"])
-                    : Self.extractContent(message["reasoning_content"])
-                if !content.isEmpty || !reasoning.isEmpty {
-                    await onDelta(content, reasoning)
-                }
-            }
+        }
+        if !pendingContent.isEmpty || !pendingReasoning.isEmpty {
+            let c = pendingContent, r = pendingReasoning
+            pendingContent = ""
+            pendingReasoning = ""
+            await onDelta(c, r)
+        } else if !sawPayload && !rawError.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            let message = String(rawError.trimmingCharacters(in: .whitespacesAndNewlines).prefix(300))
+            throw APIError.transport(message)
         }
     }
 
@@ -433,11 +477,12 @@ final class APIClient {
             return id.isEmpty ? nil : ChatModel(id: id)
         }
         guard let object = item as? [String: Any] else { return nil }
-        let id = (object["id"] as? String)
+        let rawId = (object["id"] as? String)
             ?? (object["name"] as? String)
             ?? (object["model"] as? String)
             ?? ""
-        guard !id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        let id = rawId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !id.isEmpty else { return nil }
         let name = object["name"] as? String
         let owner = object["owned_by"] as? String
         return ChatModel(id: id, name: name, ownedBy: owner)
@@ -488,5 +533,9 @@ enum AppConfig {
     static let defaultServer = "https://siliconnel.top/oss-api"
     static let defaultKBID = "e08d092f-ac67-4ca0-b19f-2de0432caed9"
     static let defaultKBName = "R1中文知识库"
-    static let appVersion = "1.2.0"
+    static var appVersion: String {
+        let version = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? ""
+        let trimmed = version.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? "1.2.17" : trimmed
+    }
 }

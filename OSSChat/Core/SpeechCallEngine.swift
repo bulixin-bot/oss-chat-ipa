@@ -20,6 +20,8 @@ final class SpeechCallEngine: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private var recognitionTask: SFSpeechRecognitionTask?
     private var isListening = false
     private var isSpeaking = false
+    private var tapInstalled = false
+    private var currentUtterance: AVSpeechUtterance?
     private var started = false
     private var muted = false
     private var speakerEnabled = true
@@ -56,13 +58,14 @@ final class SpeechCallEngine: NSObject, ObservableObject, AVSpeechSynthesizerDel
     private func requestPermissions() {
         SFSpeechRecognizer.requestAuthorization { [weak self] status in
             DispatchQueue.main.async {
-                guard let self else { return }
+                guard let self, self.started else { return }
                 guard status == .authorized else {
                     self.onError?("speech_permission")
                     return
                 }
                 self.audioSession.requestRecordPermission { granted in
                     DispatchQueue.main.async {
+                        guard self.started else { return }
                         guard granted else {
                             self.onError?("microphone_permission")
                             return
@@ -110,14 +113,19 @@ final class SpeechCallEngine: NSObject, ObservableObject, AVSpeechSynthesizerDel
         let input = audioEngine.inputNode
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0 else {
+            recognitionRequest = nil
             onError?("audio_input_unavailable")
             return
         }
-        input.removeTap(onBus: 0)
+        if tapInstalled {
+            input.removeTap(onBus: 0)
+            tapInstalled = false
+        }
         input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
             self?.recognitionRequest?.append(buffer)
             self?.meter(buffer)
         }
+        tapInstalled = true
 
         do {
             audioEngine.prepare()
@@ -164,7 +172,10 @@ final class SpeechCallEngine: NSObject, ObservableObject, AVSpeechSynthesizerDel
         if audioEngine.isRunning {
             audioEngine.stop()
         }
-        audioEngine.inputNode.removeTap(onBus: 0)
+        if tapInstalled {
+            audioEngine.inputNode.removeTap(onBus: 0)
+            tapInstalled = false
+        }
         audioEngine.reset()
         recognitionRequest?.endAudio()
         recognitionRequest = nil
@@ -200,7 +211,6 @@ final class SpeechCallEngine: NSObject, ObservableObject, AVSpeechSynthesizerDel
             return
         }
         stopListening()
-        isSpeaking = true
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
         }
@@ -209,32 +219,37 @@ final class SpeechCallEngine: NSObject, ObservableObject, AVSpeechSynthesizerDel
         utterance.voice = AVSpeechSynthesisVoice(language: ttsLanguage(language))
         utterance.rate = 0.48
         utterance.pitchMultiplier = 1.0
+        currentUtterance = utterance
+        isSpeaking = true
         synthesizer.speak(utterance)
     }
 
     var isSpeakingNow: Bool { synthesizer.isSpeaking }
 
     func interruptSpeaking() {
+        currentUtterance = nil
+        isSpeaking = false
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
         }
-        isSpeaking = false
     }
 
     func stopAll() {
         guard started else { return }
         started = false
         stopListening()
+        currentUtterance = nil
+        isSpeaking = false
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
         }
-        isSpeaking = false
         try? audioSession.setActive(false, options: .notifyOthersOnDeactivation)
     }
 
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
+            guard let self, self.currentUtterance === utterance else { return }
+            self.currentUtterance = nil
             self.isSpeaking = false
             // 释放 TTS 的音频会话，下一轮重新激活后再开麦。
             try? self.audioSession.setActive(false, options: .notifyOthersOnDeactivation)
@@ -243,7 +258,13 @@ final class SpeechCallEngine: NSObject, ObservableObject, AVSpeechSynthesizerDel
     }
 
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        isSpeaking = false
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.currentUtterance === utterance else { return }
+            if !self.synthesizer.isSpeaking {
+                self.currentUtterance = nil
+                self.isSpeaking = false
+            }
+        }
     }
 
     private func ttsLanguage(_ language: InAppLanguage) -> String {

@@ -26,6 +26,7 @@ struct ChatView: View {
     @State private var draft = ""
     @State private var streaming = false
     @State private var streamingMessageID: UUID?
+    @State private var streamingIsImage = false
     @State private var streamTask: Task<Void, Never>?
     @State private var currentJobID: String?
 
@@ -106,11 +107,21 @@ struct ChatView: View {
             if app.models.isEmpty {
                 Task {
                     await app.refreshModels()
-                    if let error = app.modelsError, app.models.isEmpty,
-                       error.contains("鉴权") || error.contains("Authentication") {
+                    if app.modelsAuthError && app.models.isEmpty {
                         alert = .sessionExpired
                     }
                 }
+            }
+        }
+        .onChange(of: history.conversations) { list in
+            if let id = conversationID, !list.contains(where: { $0.id == id }) {
+                // 设置页清空了聊天记录：当前会话已不存在，复位界面，避免后续消息永远保存失败。
+                if streaming { stopStreaming() }
+                conversationID = nil
+                messages = []
+                draft = ""
+                resetStreamingState()
+                SpeechReader.shared.stop()
             }
         }
         .onDisappear {
@@ -361,11 +372,13 @@ struct ChatView: View {
         inputFocused = false
         app.modelsError = nil
         streaming = true
+        streamingIsImage = false
         streamingMessageID = assistantID
         currentJobID = nil
         persist()
 
         if app.isImageModel(entry) {
+            streamingIsImage = true
             if let index = messages.firstIndex(where: { $0.id == assistantID }) {
                 messages[index].content = lang == .en ? "Generating image…" : "正在生成图片…"
             }
@@ -408,17 +421,27 @@ struct ChatView: View {
         let token = app.token
         streamTask = Task { @MainActor in
             do {
+                // 内部模型和云端模型都先查一次搜索接口：给普通对话展示参考来源；失败时静默降级为直接回答。
+                var webContext: String?
+                var sources: [WebSource] = []
+                if app.webSearch {
+                    let query = history.last(where: { $0.isUser })?.content ?? ""
+                    if !query.isEmpty {
+                        if let raw = try? await APIClient.shared.searchWeb(server: server, token: token, query: query) {
+                            guard !Task.isCancelled else { throw CancellationError() }
+                            sources = app.parseWebSources(from: raw)
+                            webContext = app.searchContext(from: raw)
+                        }
+                    }
+                }
+                guard !Task.isCancelled else { throw CancellationError() }
+                if !sources.isEmpty, let index = messages.firstIndex(where: { $0.id == assistantID }) {
+                    messages[index].sources = sources
+                }
+
                 if entry.isCloud {
                     guard let provider = app.providers.first(where: { $0.id == entry.providerID && $0.enabled }) else {
                         throw APIError.transport(L10n.t("provider.missing", lang))
-                    }
-                    var webContext: String?
-                    if app.webSearch {
-                        let query = history.last(where: { $0.isUser })?.content ?? ""
-                        if !query.isEmpty {
-                            let raw = try? await APIClient.shared.searchWeb(server: server, token: token, query: query)
-                            webContext = app.searchContext(from: raw ?? "")
-                        }
                     }
                     let payload = app.buildPayload(entry: entry, history: history, webContext: webContext)
                     try await APIClient.shared.streamExternalChat(provider: provider, payload: payload) { content, reasoning in
@@ -429,7 +452,7 @@ struct ChatView: View {
                     return
                 }
 
-                let payload = app.buildPayload(entry: entry, history: history)
+                let payload = app.buildPayload(entry: entry, history: history, webContext: webContext)
                 let jobID = try await APIClient.shared.createChatJob(server: server, token: token, payload: payload)
                 guard !Task.isCancelled else {
                     await APIClient.shared.cancelJob(server: server, token: token, jobID: jobID)
@@ -462,18 +485,21 @@ struct ChatView: View {
     }
 
     private func applyDelta(content: String, reasoning: String, assistantID: UUID) {
-        guard streaming, let index = messages.firstIndex(where: { $0.id == assistantID }) else { return }
+        guard streaming, streamingMessageID == assistantID,
+              let index = messages.firstIndex(where: { $0.id == assistantID }) else { return }
         if !content.isEmpty { messages[index].content += content }
         if !reasoning.isEmpty { messages[index].reasoning += reasoning }
     }
 
     private func apply(status: JobStatus, assistantID: UUID) {
-        guard streaming, let index = messages.firstIndex(where: { $0.id == assistantID }) else { return }
+        guard streaming, streamingMessageID == assistantID,
+              let index = messages.firstIndex(where: { $0.id == assistantID }) else { return }
         messages[index].content = status.content
         messages[index].reasoning = status.reasoning
     }
 
     private func finish(assistantID: UUID) {
+        guard streamingMessageID == assistantID else { return }
         guard let index = messages.firstIndex(where: { $0.id == assistantID }) else {
             resetStreamingState()
             return
@@ -491,6 +517,7 @@ struct ChatView: View {
     }
 
     private func fail(assistantID: UUID, message: String) {
+        guard streamingMessageID == assistantID else { return }
         guard let index = messages.firstIndex(where: { $0.id == assistantID }) else {
             resetStreamingState()
             return
@@ -508,11 +535,14 @@ struct ChatView: View {
     private func resetStreamingState() {
         streaming = false
         streamingMessageID = nil
+        streamingIsImage = false
         currentJobID = nil
         streamTask = nil
     }
 
     private func stopStreaming() {
+        let wasImage = streamingIsImage
+        let assistantID = streamingMessageID
         streamTask?.cancel()
         streamTask = nil
         if let jobID = currentJobID, !jobID.isEmpty {
@@ -520,17 +550,16 @@ struct ChatView: View {
             let token = app.token
             Task { await APIClient.shared.cancelJob(server: server, token: token, jobID: jobID) }
         }
-        if let assistantID = streamingMessageID,
+        if let assistantID = assistantID,
            let index = messages.firstIndex(where: { $0.id == assistantID }),
-           (messages[index].imagePath ?? "").isEmpty,
-           messages[index].content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-           messages[index].reasoning.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            messages[index].content = L10n.t("chat.stopped", lang)
-        } else if let assistantID = streamingMessageID,
-                  let index = messages.firstIndex(where: { $0.id == assistantID }),
-                  (messages[index].imagePath ?? "").isEmpty,
-                  messages[index].content.contains("生成图片") || messages[index].content.contains("Generating image") {
-            messages[index].content = lang == .en ? "Image generation stopped" : "已停止生成图片"
+           (messages[index].imagePath ?? "").isEmpty {
+            let contentEmpty = messages[index].content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            let reasoningEmpty = messages[index].reasoning.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            if wasImage {
+                messages[index].content = lang == .en ? "Image generation stopped" : "已停止生成图片"
+            } else if contentEmpty && reasoningEmpty {
+                messages[index].content = L10n.t("chat.stopped", lang)
+            }
         }
         resetStreamingState()
         persist()
@@ -538,8 +567,9 @@ struct ChatView: View {
 
     private func open(_ conversation: Conversation) {
         if streaming { stopStreaming() }
-        conversationID = conversation.id
-        messages = conversation.messages
+        let fresh = history.conversations.first(where: { $0.id == conversation.id }) ?? conversation
+        conversationID = fresh.id
+        messages = fresh.messages
         draft = ""
         app.modelsError = nil
     }

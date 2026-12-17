@@ -227,11 +227,12 @@ struct VoiceCallView: View {
         startedAt = Date()
         elapsed = 0
         state = .connecting
-        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
+        let t = Timer(timeInterval: 1, repeats: true) { _ in
             guard active else { return }
             elapsed = max(0, Int(Date().timeIntervalSince(startedAt)))
         }
-        if let timer { RunLoop.main.add(timer, forMode: .common) }
+        timer = t
+        RunLoop.main.add(t, forMode: .common)
 
         speech.onReady = {
             guard active, !muted else { return }
@@ -248,9 +249,11 @@ struct VoiceCallView: View {
             handleSpeechError(message)
         }
         speech.onSpeakingDone = {
+            guard active, state == .speaking else { return }
             resumeListening()
         }
         speech.onLevel = { value in
+            guard active else { return }
             level = value
         }
         speech.start(language: lang)
@@ -309,6 +312,10 @@ struct VoiceCallView: View {
         }
 
         let jobID = try await APIClient.shared.createChatJob(server: app.server, token: app.token, payload: payload)
+        if Task.isCancelled {
+            await APIClient.shared.cancelJob(server: app.server, token: app.token, jobID: jobID)
+            throw CancellationError()
+        }
         currentJobID = jobID
         while !Task.isCancelled {
             try await Task.sleep(nanoseconds: 650_000_000)
@@ -319,6 +326,7 @@ struct VoiceCallView: View {
                 transcript = lastUserLine + "\n" + aiLabel + "：" + status.content
             }
             if status.done {
+                currentJobID = nil
                 if !status.error.isEmpty { throw APIError.transport(status.error) }
                 return status.content
             }

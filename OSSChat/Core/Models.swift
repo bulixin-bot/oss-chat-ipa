@@ -59,11 +59,18 @@ struct ChatModel: Identifiable, Hashable, Codable {
         }
     }
 
+    static func isMaxReasoningModel(_ id: String) -> Bool {
+        let s = id.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return s == "gpt-5.6-luna" || s == "gpt-5.6-terra" || s == "gpt-6-luna"
+            || s == "gpt-5.6-sol" || s == "gpt-6-astra" || s == "gpt-6-sol"
+    }
+
     static func isReasoningModel(_ id: String) -> Bool {
         let s = id.lowercased()
         return s.contains("r1") || s.contains("reason") || s.contains("think")
             || s.contains("gpt-oss") || s.contains("o1") || s.contains("o3")
             || s.contains("qwq") || s.contains("deepseek")
+            || isMaxReasoningModel(s)
     }
 }
 
@@ -81,6 +88,14 @@ enum ImageModels {
     static func isImage(_ id: String) -> Bool { id.hasPrefix("gpt-image-") }
 }
 
+struct WebSource: Codable, Equatable, Hashable, Identifiable {
+    var title: String
+    var url: String
+    var snippet: String?
+
+    var id: String { (url.isEmpty ? title : url) + "|" + title }
+}
+
 struct ChatMessage: Identifiable, Codable, Equatable {
     var id: UUID
     var role: String
@@ -88,15 +103,17 @@ struct ChatMessage: Identifiable, Codable, Equatable {
     var reasoning: String
     var imagePath: String?
     var createdAt: Date
+    var sources: [WebSource]?
 
     init(id: UUID = UUID(), role: String, content: String, reasoning: String = "",
-         imagePath: String? = nil, createdAt: Date = Date()) {
+         imagePath: String? = nil, createdAt: Date = Date(), sources: [WebSource]? = nil) {
         self.id = id
         self.role = role
         self.content = content
         self.reasoning = reasoning
         self.imagePath = imagePath
         self.createdAt = createdAt
+        self.sources = sources
     }
 
     var isUser: Bool { role == "user" }

@@ -105,6 +105,7 @@ final class AppModel: ObservableObject {
 
     @Published var models: [ChatModel] = []
     @Published var modelsError: String?
+    @Published var modelsAuthError = false
     @Published var isAuthenticating = false
     @Published var loginStatus: String?
 
@@ -292,17 +293,19 @@ final class AppModel: ObservableObject {
         isAuthenticating = true
         loginStatus = L10n.t("login.connecting", effectiveLanguage)
         defer { isAuthenticating = false }
+        let address = email.trimmingCharacters(in: .whitespacesAndNewlines)
         do {
-            let newToken = try await APIClient.shared.login(server: server, email: email.trimmingCharacters(in: .whitespacesAndNewlines), password: password)
+            let newToken = try await APIClient.shared.login(server: server, email: address, password: password)
             token = newToken
-            self.email = email.trimmingCharacters(in: .whitespacesAndNewlines)
-            try await loadModels()
-            loginStatus = L10n.t("login.connected", effectiveLanguage)
+            self.email = address
         } catch {
             token = ""
             loginStatus = nil
             throw error
         }
+        // 登录凭证已经拿到：模型列表失败只显示错误，不能把 token 清掉当登录失败。
+        await refreshModels()
+        loginStatus = L10n.t("login.connected", effectiveLanguage)
     }
 
     func sendEmailCode(email: String) async throws {
@@ -313,17 +316,18 @@ final class AppModel: ObservableObject {
         isAuthenticating = true
         loginStatus = L10n.t("login.connecting", effectiveLanguage)
         defer { isAuthenticating = false }
+        let address = email.trimmingCharacters(in: .whitespacesAndNewlines)
         do {
-            let newToken = try await APIClient.shared.signup(server: server, name: name, email: email, password: password, verificationCode: verificationCode)
+            let newToken = try await APIClient.shared.signup(server: server, name: name, email: address, password: password, verificationCode: verificationCode)
             token = newToken
-            self.email = email
-            try await loadModels()
-            loginStatus = L10n.t("login.connected", effectiveLanguage)
+            self.email = address
         } catch {
             token = ""
             loginStatus = nil
             throw error
         }
+        await refreshModels()
+        loginStatus = L10n.t("login.connected", effectiveLanguage)
     }
 
     func loadModels() async throws {
@@ -331,6 +335,7 @@ final class AppModel: ObservableObject {
         let list = try await APIClient.shared.fetchModels(server: server, token: token)
         models = sortedModels(list)
         modelsError = nil
+        modelsAuthError = false
         if selectedProviderID == "internal" {
             if selectedModelID.isEmpty || !models.contains(where: { $0.id == selectedModelID }) {
                 selectedModelID = models.first?.id ?? ""
@@ -346,9 +351,7 @@ final class AppModel: ObservableObject {
             try await loadModels()
         } catch {
             modelsError = friendly(error)
-            if let api = error as? APIError, api.isAuthError {
-                // Keep the session but make the error visible. The user can sign out in Settings.
-            }
+            modelsAuthError = (error as? APIError)?.isAuthError == true
         }
     }
 
@@ -411,6 +414,7 @@ final class AppModel: ObservableObject {
         selectedProviderID = "internal"
         selectedModelID = ""
         modelsError = nil
+        modelsAuthError = false
         loginStatus = nil
         if clearHistory {
             // HistoryStore owns the file; the caller clears it separately.
@@ -437,8 +441,9 @@ final class AppModel: ObservableObject {
             "messages": messages
         ]
 
+        let forceMax = deepThink || ChatModel.isMaxReasoningModel(entry.modelID)
         if entry.isCloud {
-            if deepThink {
+            if forceMax {
                 payload["reasoning_effort"] = "high"
             }
             return payload
@@ -452,7 +457,32 @@ final class AppModel: ObservableObject {
                 "name": kbName
             ]]
         }
+        if forceMax {
+            payload["reasoning_effort"] = "high"
+        }
         return payload
+    }
+
+    func parseWebSources(from body: String) -> [WebSource] {
+        guard let data = body.data(using: .utf8),
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let results = root["results"] as? [Any], !results.isEmpty else {
+            return []
+        }
+        var sources: [WebSource] = []
+        var seen = Set<String>()
+        for item in results.prefix(6) {
+            guard let object = item as? [String: Any] else { continue }
+            let title = (object["title"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            let snippet = (object["snippet"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            let url = (object["url"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            if title.isEmpty && snippet.isEmpty && url.isEmpty { continue }
+            let source = WebSource(title: title, url: url, snippet: snippet.isEmpty ? nil : snippet)
+            if seen.insert(source.id).inserted {
+                sources.append(source)
+            }
+        }
+        return sources
     }
 
     func searchContext(from body: String) -> String {

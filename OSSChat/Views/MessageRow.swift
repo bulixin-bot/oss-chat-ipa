@@ -73,6 +73,10 @@ struct MessageRow: View {
                     MarkdownText(text: message.content, fontScale: fontScale)
                 }
 
+                if let sources = message.sources, !sources.isEmpty {
+                    sourcesView(sources)
+                }
+
                 if !message.content.isEmpty && !streaming && (message.imagePath ?? "").isEmpty {
                     HStack(spacing: 6) {
                         actionButton(
@@ -119,6 +123,40 @@ struct MessageRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
+    }
+
+    private func sourcesView(_ sources: [WebSource]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(L10n.t("chat.sources", language))
+                .font(.system(size: CGFloat(11 * fontScale), weight: .semibold))
+                .foregroundColor(Theme.secondaryText)
+            ForEach(Array(sources.prefix(6))) { source in
+                let title = source.title.isEmpty ? source.url : source.title
+                let label = HStack(spacing: 5) {
+                    Image(systemName: "link")
+                        .font(.system(size: 9, weight: .medium))
+                    Text(title.isEmpty ? "—" : title)
+                        .font(.system(size: CGFloat(11 * fontScale)))
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .foregroundColor(Theme.accent)
+                if !source.url.isEmpty, let url = URL(string: source.url) {
+                    Link(destination: url) { label }
+                } else {
+                    label
+                }
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.card.opacity(0.72))
+        .overlay(
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                .stroke(Theme.border.opacity(0.85), lineWidth: 0.8)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
     }
 
     private var reasoningView: some View {
