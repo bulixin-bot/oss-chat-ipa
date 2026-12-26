@@ -1,7 +1,7 @@
 OSS Chat iOS Help
 
 1. Sign-in and server
-1. The default server is https://siliconnel.top/oss-api.
+1. The default server is https://sub2api.103.116.247.118.sslip.io/oss-api.
 2. To use another server, open "Advanced" on the login screen, enter the server URL, then sign in. The Settings screen intentionally has no server editor, so a signed-in session cannot change it by accident.
 3. Accept the User Agreement and Privacy Policy, then enter your email and password. Tap "Sign Up" if you do not have an account.
 4. Registration signs you in automatically. If registration is disabled or requires administrator approval, the App shows the server's error.

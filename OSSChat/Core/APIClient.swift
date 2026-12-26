@@ -530,7 +530,7 @@ final class APIClient {
 }
 
 enum AppConfig {
-    static let defaultServer = "https://siliconnel.top/oss-api"
+    static let defaultServer = "https://sub2api.103.116.247.118.sslip.io/oss-api"
     static let defaultKBID = "e08d092f-ac67-4ca0-b19f-2de0432caed9"
     static let defaultKBName = "R1中文知识库"
     static var appVersion: String {

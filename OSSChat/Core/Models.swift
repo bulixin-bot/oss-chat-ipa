@@ -448,7 +448,7 @@ struct CloudProvider: Identifiable, Codable, Hashable {
             CloudProvider(
                 id: "google-cloud",
                 name: "Google Gemini 云端",
-                baseURL: "https://siliconnel.top/oss-api/api/google",
+                baseURL: "https://sub2api.103.116.247.118.sslip.io/oss-api/api/google",
                 apiKey: "oss-google-proxy-2026-11",
                 models: ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.1-flash-lite"],
                 builtin: true,
